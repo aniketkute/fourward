@@ -1,0 +1,129 @@
+.contact-hero {
+  padding-top: calc(72px + var(--section-padding-y));
+  padding-bottom: var(--section-padding-y);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.contact-hero__headline {
+  font-size: var(--fs-display-xl);
+  font-weight: 300;
+  max-width: 600px;
+  em { font-style: italic; color: var(--color-accent); }
+}
+
+.contact-body { padding: var(--section-padding-y) 0; }
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 6rem;
+  align-items: start;
+  @media (max-width: 900px) { grid-template-columns: 1fr; gap: 3rem; }
+}
+
+.contact-info { display: flex; flex-direction: column; gap: 2.5rem; }
+
+.contact-info__block { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.contact-info__label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.contact-info__whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  color: var(--color-accent);
+  transition: opacity 0.2s;
+  &:hover { opacity: 0.8; }
+}
+
+.contact-info__whatsapp-icon {
+  font-family: var(--font-body);
+  font-size: 1.2rem;
+}
+
+.contact-info__whatsapp-note {
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+  max-width: 260px;
+}
+
+.contact-info__email {
+  font-family: var(--font-mono);
+  font-size: var(--fs-body);
+  color: var(--color-text-secondary);
+  transition: color 0.2s;
+  &:hover { color: var(--color-text-primary); }
+}
+
+.contact-info__location {
+  font-size: var(--fs-body);
+  color: var(--color-text-secondary);
+}
+
+/* Form */
+.contact-form { display: flex; flex-direction: column; gap: 1.75rem; }
+
+.contact-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+  }
+
+  input, textarea {
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: var(--fs-body);
+    padding: 0.9rem 1.1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+
+    &::placeholder { color: var(--color-text-tertiary); }
+    &:focus { border-color: var(--color-accent); }
+  }
+}
+
+/* Success state */
+.contact-success {
+  border: 1px solid var(--color-border);
+  padding: 3rem;
+  text-align: center;
+  background: var(--color-bg-elevated);
+}
+
+.contact-success__icon {
+  display: block;
+  font-size: 2rem;
+  color: var(--color-accent);
+  margin-bottom: 1rem;
+}
+
+.contact-success h3 {
+  font-size: var(--fs-h1);
+  font-weight: 400;
+  margin-bottom: 0.75rem;
+}
+
+.contact-success p {
+  font-size: var(--fs-body);
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+}

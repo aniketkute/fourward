@@ -1,0 +1,55 @@
+<div class="lab-page">
+  <section class="lab-hero">
+    <div class="container">
+      <app-section-label number="—" text="The Lab" />
+      <h1 class="lab-hero__headline">
+        Ideas without<br>a brief.<br>
+        <em>Work without compromise.</em>
+      </h1>
+      <p class="lab-hero__sub">
+        The Lab exists outside client work. It's where FOURWARD explores,
+        experiments, and makes things for the sake of making them well.
+        No brief. No deadline. Just the work.
+      </p>
+    </div>
+  </section>
+
+  <section class="lab-grid-section">
+    <div class="container">
+      <div class="lab-filters">
+        <button class="lab-filter" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">All</button>
+        <button class="lab-filter" [class.active]="activeFilter === 'concept'" (click)="setFilter('concept')">Concept</button>
+        <button class="lab-filter" [class.active]="activeFilter === 'client'" (click)="setFilter('client')">Client</button>
+      </div>
+
+      <div class="lab-grid">
+        @for (item of filtered; track item.id; let i = $index) {
+          <div class="lab-grid__card"
+               [attr.data-depth]="i % 3"
+               (mousemove)="onCardMove($event, card)"
+               (mouseleave)="onCardLeave(card)"
+               #card>
+            <div class="lab-grid__cover">
+              <!-- TODO: Replace cover assets with real images/videos before launch -->
+              <div class="lab-grid__cover-placeholder"></div>
+            </div>
+            <div class="lab-grid__meta">
+              <span class="lab-grid__type">{{ item.type }}</span>
+              <span class="lab-grid__year">{{ item.year }}</span>
+            </div>
+            <h3 class="lab-grid__title">{{ item.title }}</h3>
+            <p class="lab-grid__summary">{{ item.summary }}</p>
+            <div class="lab-grid__services">
+              @for (svc of item.services; track svc) {
+                <span class="lab-grid__svc">{{ svc }}</span>
+              }
+            </div>
+            @if (item.credit) {
+              <span class="lab-grid__credit">{{ item.credit }}</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+</div>

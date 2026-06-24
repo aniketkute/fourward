@@ -1,0 +1,119 @@
+.lab-teaser { background: var(--color-bg-elevated); }
+
+.lab-teaser__header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem 4rem;
+  margin-bottom: 4rem;
+  align-items: start;
+
+  app-section-label { grid-column: 1 / -1; }
+
+  @media (max-width: 700px) { grid-template-columns: 1fr; }
+}
+
+.lab-teaser__title {
+  font-size: var(--fs-display-l);
+  font-weight: 300;
+  em { font-style: italic; color: var(--color-accent); }
+}
+
+.lab-teaser__sub {
+  font-size: var(--fs-body-l);
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  align-self: end;
+}
+
+.lab-teaser__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  perspective: 1200px;
+  margin-bottom: 3rem;
+
+  @media (max-width: 900px) { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 560px) { grid-template-columns: 1fr; }
+}
+
+.lab-card {
+  transform-style: preserve-3d;
+  transition: transform 0.3s var(--ease-cinematic);
+  will-change: transform;
+  transform: translateZ(calc(var(--depth, 0) * -20px));
+}
+
+.lab-card__cover {
+  aspect-ratio: 3/4;
+  background: var(--color-surface);
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  position: relative;
+}
+
+.lab-card__cover-inner {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 80% at 30% 40%, rgba(184,118,62,0.15) 0%, transparent 70%);
+  transition: opacity 0.4s;
+}
+
+.lab-card:hover .lab-card__cover-inner { opacity: 0.6; }
+
+.lab-card__meta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.lab-card__type,
+.lab-card__year {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.lab-card__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 400;
+  margin-bottom: 0.6rem;
+  color: var(--color-text-primary);
+}
+
+.lab-card__summary {
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+  margin-bottom: 1rem;
+}
+
+.lab-card__services {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.lab-card__svc {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent-soft);
+  padding: 0.15rem 0.5rem;
+}
+
+.lab-teaser__cta { text-align: center; }
+
+.lab-teaser__link {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  transition: color 0.2s;
+  &:hover { color: var(--color-accent); }
+}

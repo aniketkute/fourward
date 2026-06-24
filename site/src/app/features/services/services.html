@@ -1,0 +1,42 @@
+<div class="services-page">
+  <div class="services-page__hero">
+    <div class="container">
+      <app-section-label number="—" text="Services" />
+      <h1 class="services-page__headline">
+        What we<br><em>produce</em>
+      </h1>
+      <p class="services-page__sub">
+        Full-service production, from concept to delivery.
+        Every discipline in-house. Every project bespoke.
+      </p>
+    </div>
+  </div>
+
+  <div class="services-page__body">
+    <div class="container">
+      @for (cat of categories; track cat.id) {
+        <div class="svc-detail" [id]="cat.id">
+          <div class="svc-detail__header">
+            <span class="svc-detail__num">{{ cat.num }}</span>
+            <h2 class="svc-detail__title">{{ cat.title }}</h2>
+          </div>
+          <div class="svc-detail__content">
+            <p class="svc-detail__desc">{{ cat.desc }}</p>
+            <ul class="svc-detail__deliverables">
+              @for (d of cat.deliverables; track d) {
+                <li>{{ d }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <section class="services-page__cta">
+    <div class="container">
+      <h2>Have a project in mind?</h2>
+      <app-btn [href]="whatsappUrl" [external]="true">Start on WhatsApp</app-btn>
+    </div>
+  </section>
+</div>

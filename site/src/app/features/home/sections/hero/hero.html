@@ -1,0 +1,34 @@
+<section class="hero">
+  @if (!supports3d) {
+    <div class="hero__fallback"></div>
+  }
+
+  <div class="hero__content container">
+    <div class="hero__eyebrow">
+      <span class="hero__tag">Production House</span>
+      <span class="hero__divider">—</span>
+      <span class="hero__tag">Est. 2024</span>
+    </div>
+
+    <h1 class="hero__headline">
+      Where vision<br>
+      <em>becomes</em><br>
+      <span class="hero__headline-accent">legacy.</span>
+    </h1>
+
+    <p class="hero__sub">
+      We craft cinematic brand identities, campaigns, and experiences
+      for those who refuse to be ordinary.
+    </p>
+
+    <div class="hero__actions">
+      <app-btn [href]="whatsappUrl" [external]="true">Start a project</app-btn>
+      <app-btn variant="ghost" routerPath="/lab">View the Lab</app-btn>
+    </div>
+  </div>
+
+  <div class="hero__scroll-hint" aria-hidden="true">
+    <span class="hero__scroll-line"></span>
+    <span class="hero__scroll-text">Scroll</span>
+  </div>
+</section>

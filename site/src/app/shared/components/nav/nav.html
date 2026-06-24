@@ -1,0 +1,23 @@
+<nav class="nav" [class.nav--scrolled]="scrolled()">
+  <div class="nav__inner container">
+    <a class="nav__logo" routerLink="/" (click)="closeMenu()">
+      <span class="nav__logo-word">FOUR</span><span class="nav__logo-accent">WARD</span>
+    </a>
+
+    <ul class="nav__links" [class.nav__links--open]="menuOpen()">
+      <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeMenu()">Home</a></li>
+      <li><a routerLink="/services" routerLinkActive="active" (click)="closeMenu()">Services</a></li>
+      <li><a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">About</a></li>
+      <li><a routerLink="/lab" routerLinkActive="active" (click)="closeMenu()">Lab</a></li>
+      <li><a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">Contact</a></li>
+    </ul>
+
+    <a class="nav__cta" [href]="whatsappUrl" target="_blank" rel="noopener">
+      Start a project
+    </a>
+
+    <button class="nav__burger" [class.nav__burger--open]="menuOpen()" (click)="toggleMenu()" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>

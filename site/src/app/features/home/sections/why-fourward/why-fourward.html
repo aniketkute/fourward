@@ -1,0 +1,15 @@
+<section class="why-fourward">
+  <div class="container">
+    <app-section-label number="03" text="Why FOURWARD" />
+    <h2 class="why-fourward__title">We exist for<br>brands that<br><em>mean it.</em></h2>
+    <div class="why-fourward__pillars">
+      @for (p of pillars; track p.stat) {
+        <div class="pillar">
+          <span class="pillar__stat">{{ p.stat }}</span>
+          <span class="pillar__label">{{ p.label }}</span>
+          <p class="pillar__body">{{ p.body }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,57 @@
+.why-fourward {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 50%; height: 100%;
+    background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(184,118,62,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+}
+
+.why-fourward__title {
+  font-size: var(--fs-display-l);
+  font-weight: 300;
+  margin-bottom: 4rem;
+  max-width: 600px;
+  em { font-style: italic; color: var(--color-accent); }
+}
+
+.why-fourward__pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3rem;
+  @media (max-width: 768px) { grid-template-columns: 1fr; gap: 2rem; }
+}
+
+.pillar { border-top: 1px solid var(--color-border); padding-top: 2rem; }
+
+.pillar__stat {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 6vw, 5.5rem);
+  font-weight: 300;
+  color: var(--color-accent);
+  display: block;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.pillar__label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.pillar__body {
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+  line-height: 1.75;
+  max-width: 280px;
+}

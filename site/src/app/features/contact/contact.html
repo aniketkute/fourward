@@ -1,0 +1,72 @@
+<div class="contact-page">
+  <section class="contact-hero">
+    <div class="container">
+      <app-section-label number="—" text="Contact" />
+      <h1 class="contact-hero__headline">
+        Let's start<br><em>a conversation.</em>
+      </h1>
+    </div>
+  </section>
+
+  <section class="contact-body">
+    <div class="container">
+      <div class="contact-layout">
+
+        <div class="contact-info">
+          <div class="contact-info__block">
+            <span class="contact-info__label">Preferred channel</span>
+            <a class="contact-info__whatsapp" [href]="whatsappUrl" target="_blank" rel="noopener">
+              <span class="contact-info__whatsapp-icon">↗</span>
+              WhatsApp us directly
+            </a>
+            <p class="contact-info__whatsapp-note">
+              Fastest response. We're a small team — you'll hear back within 24 hours.
+            </p>
+          </div>
+
+          <div class="contact-info__block">
+            <span class="contact-info__label">Email</span>
+            <!-- TODO: Add real email before launch -->
+            <a href="mailto:hello@fourward.co" class="contact-info__email">hello&#64;fourward.co</a>
+          </div>
+
+          <div class="contact-info__block">
+            <span class="contact-info__label">Based in</span>
+            <!-- TODO: Add real location before launch -->
+            <p class="contact-info__location">Location — TBC</p>
+          </div>
+        </div>
+
+        <div class="contact-form-wrap">
+          @if (submitted()) {
+            <div class="contact-success">
+              <span class="contact-success__icon">✓</span>
+              <h3>Message received.</h3>
+              <p>We'll be in touch within 24 hours. For urgent projects, WhatsApp is faster.</p>
+            </div>
+          } @else {
+            <form class="contact-form" (submit)="onSubmit($event)">
+              <div class="contact-form__field">
+                <label for="name">Name</label>
+                <input id="name" type="text" placeholder="Your name" required
+                       [value]="name()" (input)="name.set($any($event.target).value)">
+              </div>
+              <div class="contact-form__field">
+                <label for="email">Email</label>
+                <input id="email" type="email" placeholder="your@email.com" required
+                       [value]="email()" (input)="email.set($any($event.target).value)">
+              </div>
+              <div class="contact-form__field">
+                <label for="message">Tell us about your project</label>
+                <textarea id="message" rows="6" placeholder="What are you making? What do you need?" required
+                          [value]="message()" (input)="message.set($any($event.target).value)"></textarea>
+              </div>
+              <app-btn type="submit">Send message</app-btn>
+            </form>
+          }
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div>

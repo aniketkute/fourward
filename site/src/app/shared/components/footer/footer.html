@@ -1,0 +1,43 @@
+<footer class="footer">
+  <div class="footer__inner container">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <span class="footer__logo">FOUR<span class="accent">WARD</span></span>
+        <p class="footer__tagline">Luxury production.<br>Cinematic precision.</p>
+      </div>
+
+      <nav class="footer__nav">
+        <div class="footer__nav-col">
+          <span class="footer__nav-label">Navigate</span>
+          <ul>
+            <li><a routerLink="/">Home</a></li>
+            <li><a routerLink="/services">Services</a></li>
+            <li><a routerLink="/about">About</a></li>
+            <li><a routerLink="/lab">Lab</a></li>
+            <li><a routerLink="/contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer__nav-col">
+          <span class="footer__nav-label">Contact</span>
+          <ul>
+            <!-- TODO: Add real email before launch -->
+            <li><a href="mailto:hello@fourward.co">hello&#64;fourward.co</a></li>
+            <li><a [href]="whatsappUrl" target="_blank" rel="noopener">WhatsApp</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="footer__cta">
+        <p>Ready to create something extraordinary?</p>
+        <a class="footer__cta-btn" [href]="whatsappUrl" target="_blank" rel="noopener">
+          Start a project →
+        </a>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <span class="footer__copy">© {{ year }} FOURWARD. All rights reserved.</span>
+      <span class="footer__credit">Crafted with intent.</span>
+    </div>
+  </div>
+</footer>

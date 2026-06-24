@@ -1,0 +1,90 @@
+.services-overview__header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  gap: 0 2rem;
+  margin-bottom: 4rem;
+  align-items: end;
+
+  app-section-label { grid-column: 1 / -1; }
+}
+
+.services-overview__title {
+  font-size: var(--fs-display-l);
+  font-weight: 300;
+  em { font-style: italic; color: var(--color-accent); }
+}
+
+.services-overview__all {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  transition: color 0.2s;
+  white-space: nowrap;
+  align-self: end;
+  padding-bottom: 0.25rem;
+  &:hover { color: var(--color-accent); }
+}
+
+.services-overview__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--color-border);
+  border: 1px solid var(--color-border);
+
+  @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 560px) { grid-template-columns: 1fr; }
+}
+
+.svc-card {
+  background: var(--color-bg);
+  padding: 2.5rem 2rem;
+  transition: background 0.3s, transform 0.2s var(--ease-cinematic);
+  transform-style: preserve-3d;
+  will-change: transform;
+
+  &:hover { background: var(--color-bg-elevated); }
+}
+
+.svc-card__num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.18em;
+  color: var(--color-accent);
+  display: block;
+  margin-bottom: 1.25rem;
+}
+
+.svc-card__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 400;
+  margin-bottom: 1rem;
+  color: var(--color-text-primary);
+}
+
+.svc-card__desc {
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+
+.svc-card__tags {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.svc-card__tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  border: 1px solid var(--color-border);
+  padding: 0.2rem 0.6rem;
+}

@@ -1,0 +1,96 @@
+.about-page { position: relative; }
+
+.about-page__bg-fallback {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse 60% 80% at 70% 30%, rgba(184,118,62,0.06) 0%, transparent 70%);
+}
+
+.about-hero {
+  padding-top: calc(72px + var(--section-padding-y));
+  padding-bottom: var(--section-padding-y);
+  position: relative;
+  z-index: 1;
+}
+
+.about-hero__headline {
+  font-size: var(--fs-display-xl);
+  font-weight: 300;
+  max-width: 820px;
+  em { font-style: italic; color: var(--color-accent); }
+}
+
+.about-philosophy {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--color-border);
+  background: rgba(23,20,17,0.7);
+}
+
+.about-philosophy__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  @media (max-width: 768px) { grid-template-columns: 1fr; gap: 3rem; }
+}
+
+.about-philosophy__text {
+  h2 {
+    font-size: var(--fs-h1);
+    font-weight: 400;
+    margin-bottom: 2rem;
+  }
+  p {
+    font-size: var(--fs-body-l);
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+    margin-bottom: 1.25rem;
+    &:last-child { margin-bottom: 0; }
+  }
+}
+
+.about-philosophy__values {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding-top: 0.5rem;
+}
+
+.value { border-top: 1px solid var(--color-border); padding-top: 1.5rem; }
+
+.value__num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.16em;
+  color: var(--color-accent);
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.value__title {
+  font-size: var(--fs-h2);
+  font-weight: 400;
+  margin-bottom: 0.5rem;
+}
+
+.value p {
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+
+.about-cta {
+  background: var(--color-bg-elevated);
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+
+  h2 {
+    font-size: var(--fs-display-l);
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+}

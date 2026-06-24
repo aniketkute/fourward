@@ -1,0 +1,17 @@
+<section class="how-we-work">
+  <div class="container">
+    <app-section-label number="02" text="Process" />
+    <h2 class="how-we-work__title">How we<br><em>work</em></h2>
+    <div class="how-we-work__steps">
+      @for (step of steps; track step.num) {
+        <div class="step">
+          <span class="step__num">{{ step.num }}</span>
+          <div class="step__body">
+            <h3 class="step__title">{{ step.title }}</h3>
+            <p class="step__desc">{{ step.desc }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

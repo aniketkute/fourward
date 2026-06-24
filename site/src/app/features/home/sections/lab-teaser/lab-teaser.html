@@ -1,0 +1,40 @@
+<section class="lab-teaser">
+  <div class="container">
+    <div class="lab-teaser__header">
+      <app-section-label number="04" text="The Lab" />
+      <h2 class="lab-teaser__title">Work that<br>exists on<br><em>its own terms.</em></h2>
+      <p class="lab-teaser__sub">
+        The Lab is where we explore ideas without a brief.
+        Concept work that keeps our eye sharp and our instincts honest.
+      </p>
+    </div>
+
+    <div class="lab-teaser__grid">
+      @for (item of featured; track item.id; let i = $index) {
+        <div class="lab-card" [style.--depth]="i"
+             (mousemove)="onCardMove($event, card)" (mouseleave)="onCardLeave(card)" #card>
+          <div class="lab-card__cover">
+            <div class="lab-card__cover-inner"></div>
+          </div>
+          <div class="lab-card__meta">
+            <span class="lab-card__type">{{ item.type === 'concept' ? 'Concept' : 'Client' }}</span>
+            <span class="lab-card__year">{{ item.year }}</span>
+          </div>
+          <h3 class="lab-card__title">{{ item.title }}</h3>
+          <p class="lab-card__summary">{{ item.summary }}</p>
+          <div class="lab-card__services">
+            @for (svc of item.services; track svc) {
+              <span class="lab-card__svc">{{ svc }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="lab-teaser__cta">
+      <a routerLink="/lab" class="lab-teaser__link">
+        Explore the full Lab →
+      </a>
+    </div>
+  </div>
+</section>

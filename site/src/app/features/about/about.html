@@ -1,0 +1,63 @@
+<div class="about-page">
+  @if (!supports3d) {
+    <div class="about-page__bg-fallback"></div>
+  }
+
+  <section class="about-hero">
+    <div class="container">
+      <app-section-label number="—" text="About" />
+      <h1 class="about-hero__headline">
+        A production house<br>
+        built on one belief:<br>
+        <em>craft is the strategy.</em>
+      </h1>
+    </div>
+  </section>
+
+  <section class="about-philosophy">
+    <div class="container">
+      <div class="about-philosophy__grid">
+        <div class="about-philosophy__text">
+          <h2>Why FOURWARD exists</h2>
+          <p>
+            We started FOURWARD because we kept seeing the same thing: brilliant brands
+            producing forgettable content. Not from lack of budget — from lack of intention.
+          </p>
+          <p>
+            We believe production is thinking. Every frame, every word, every texture
+            carries meaning. When you treat it as commodity, you get commodity results.
+          </p>
+          <p>
+            FOURWARD is for the brands that understand this. The ones who want work
+            that lasts longer than the campaign cycle and says something true about who they are.
+          </p>
+        </div>
+        <div class="about-philosophy__values">
+          <div class="value">
+            <span class="value__num">01</span>
+            <h3 class="value__title">Intention over output</h3>
+            <p>We'd rather make one perfect thing than ten adequate ones.</p>
+          </div>
+          <div class="value">
+            <span class="value__num">02</span>
+            <h3 class="value__title">Honesty in craft</h3>
+            <p>No trend-chasing. No template-filling. Work that's genuinely yours.</p>
+          </div>
+          <div class="value">
+            <span class="value__num">03</span>
+            <h3 class="value__title">Long-arc thinking</h3>
+            <p>We ask what this means in five years, not just five days.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-cta">
+    <div class="container">
+      <h2>Work with us</h2>
+      <!-- TODO: Replace with real WhatsApp number before launch -->
+      <app-btn href="https://wa.me/1234567890" [external]="true">Start a conversation</app-btn>
+    </div>
+  </section>
+</div>

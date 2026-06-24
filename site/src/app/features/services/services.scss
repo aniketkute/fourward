@@ -1,0 +1,92 @@
+.services-page__hero {
+  padding-top: calc(72px + var(--section-padding-y));
+  padding-bottom: var(--section-padding-y);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.services-page__headline {
+  font-size: var(--fs-display-xl);
+  font-weight: 300;
+  margin-bottom: 1.5rem;
+  em { font-style: italic; color: var(--color-accent); }
+}
+
+.services-page__sub {
+  font-size: var(--fs-body-l);
+  color: var(--color-text-secondary);
+  max-width: 480px;
+  line-height: 1.7;
+}
+
+.services-page__body { padding: var(--section-padding-y) 0; }
+
+.svc-detail {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 4rem;
+  padding: 3rem 0;
+  border-bottom: 1px solid var(--color-border);
+
+  &:first-child { padding-top: 0; }
+  @media (max-width: 768px) { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+
+.svc-detail__header { position: sticky; top: 100px; align-self: start; }
+
+.svc-detail__num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.18em;
+  color: var(--color-accent);
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.svc-detail__title {
+  font-size: var(--fs-h1);
+  font-weight: 400;
+}
+
+.svc-detail__desc {
+  font-size: var(--fs-body-l);
+  color: var(--color-text-secondary);
+  line-height: 1.75;
+  margin-bottom: 2rem;
+  max-width: 520px;
+}
+
+.svc-detail__deliverables {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem 2rem;
+
+  li {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.1em;
+    color: var(--color-text-tertiary);
+    padding-left: 1rem;
+    position: relative;
+
+    &::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--color-accent);
+    }
+  }
+}
+
+.services-page__cta {
+  padding: var(--section-padding-y) 0;
+  background: var(--color-bg-elevated);
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+
+  h2 {
+    font-size: var(--fs-display-l);
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+}

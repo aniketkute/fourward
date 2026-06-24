@@ -1,0 +1,113 @@
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 500;
+  transition: background var(--duration-base) var(--ease-cinematic),
+              border-color var(--duration-base) var(--ease-cinematic);
+  border-bottom: 1px solid transparent;
+
+  &--scrolled {
+    background: rgba(23, 20, 17, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-color: var(--color-border);
+  }
+}
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  height: 72px;
+  gap: 2rem;
+}
+
+.nav__logo {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-right: auto;
+
+  &-accent { color: var(--color-accent); }
+}
+
+.nav__links {
+  display: flex;
+  list-style: none;
+  gap: 2rem;
+
+  a {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    transition: color 0.25s;
+
+    &:hover, &.active { color: var(--color-text-primary); }
+    &.active { color: var(--color-accent); }
+  }
+}
+
+.nav__cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  transition: background 0.25s, color 0.25s;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
+}
+
+.nav__burger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  padding: 4px;
+
+  span {
+    display: block;
+    width: 22px;
+    height: 1.5px;
+    background: var(--color-text-primary);
+    transition: transform 0.3s var(--ease-cinematic), opacity 0.3s;
+  }
+
+  &--open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  &--open span:nth-child(2) { opacity: 0; }
+  &--open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+}
+
+@media (max-width: 768px) {
+  .nav__burger { display: flex; }
+  .nav__links {
+    position: fixed;
+    inset: 72px 0 0;
+    background: var(--color-bg);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease-cinematic);
+
+    &--open { opacity: 1; pointer-events: auto; }
+
+    a { font-size: var(--fs-body); }
+  }
+}

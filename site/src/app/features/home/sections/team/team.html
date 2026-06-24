@@ -1,0 +1,21 @@
+<section class="team">
+  <div class="container">
+    <app-section-label number="05" text="The Team" />
+    <h2 class="team__title">The people<br>behind the<br><em>work.</em></h2>
+    <div class="team__grid">
+      @for (m of members; track m.name) {
+        <div class="team-card">
+          <div class="team-card__photo">
+            <!-- TODO: Add real team member photos before launch -->
+            <div class="team-card__photo-placeholder"></div>
+          </div>
+          <div class="team-card__info">
+            <span class="team-card__role">{{ m.role }}</span>
+            <h3 class="team-card__name">{{ m.name }}</h3>
+            <p class="team-card__bio">{{ m.bio }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,30 @@
+<section class="testimonials">
+  <div class="container">
+    <app-section-label number="06" text="Client Stories" />
+
+    @if (testimonials().length === 0) {
+      <div class="testimonials__empty">
+        <div class="testimonials__empty-inner">
+          <span class="testimonials__empty-icon">❝</span>
+          <h3 class="testimonials__empty-headline">First client stories landing soon.</h3>
+          <p class="testimonials__empty-body">
+            We're in early production with our founding clients.
+            Their stories will be told here — honestly, in their own words.
+          </p>
+        </div>
+      </div>
+    } @else {
+      <div class="testimonials__grid">
+        @for (t of testimonials(); track t.author) {
+          <blockquote class="testimonial">
+            <p class="testimonial__quote">"{{ t.quote }}"</p>
+            <footer class="testimonial__footer">
+              <span class="testimonial__author">{{ t.author }}</span>
+              <span class="testimonial__meta">{{ t.role }}, {{ t.company }}</span>
+            </footer>
+          </blockquote>
+        }
+      </div>
+    }
+  </div>
+</section>

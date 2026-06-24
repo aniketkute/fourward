@@ -1,0 +1,79 @@
+<div class="sectors-page">
+
+  <!-- Section header -->
+  <div class="sectors-header">
+    <div class="sectors-header__inner">
+      <span class="sectors-header__label">02 — SECTORS WE SERVE</span>
+      <p class="sectors-header__sub">
+        We embed ourselves in your world, speak your audience's language,
+        and produce work that earns attention — and keeps it.
+      </p>
+    </div>
+    <!-- Film strip decoration -->
+    <div class="sectors-header__perfs" aria-hidden="true">
+      @for (_ of [].constructor(28); track $index) {
+        <span class="sectors-header__perf"></span>
+      }
+    </div>
+  </div>
+
+  <!-- Sector panels — vertical stack -->
+  @for (sector of sectors; track sector.id; let i = $index) {
+    <div class="sector-panel sp--{{ sector.id }}" #panel>
+
+      <!-- Left: typography -->
+      <div class="sp-content">
+        <span class="sp-num" [style.color]="sector.accentHex">{{ sector.num }}</span>
+
+        <h2 class="sp-headline">
+          @for (line of sector.headline; track $index; let last = $last) {
+            <span class="sp-headline__line" [style.color]="last ? sector.accentHex : null">
+              {{ line }}
+            </span>
+          }
+        </h2>
+
+        <p class="sp-tagline">{{ sector.tagline }}</p>
+
+        <div class="sp-services">
+          @for (svc of sector.services; track svc) {
+            <span class="sp-service">{{ svc }}</span>
+          }
+        </div>
+
+        <a routerLink="/contact" class="sp-cta" [style.color]="sector.accentHex">
+          Start a {{ sector.label }} project →
+        </a>
+      </div>
+
+      <!-- Right: atmospheric visual -->
+      <div class="sp-visual">
+        <div class="sp-atmosphere sp-atm--{{ sector.id }}"></div>
+        <div class="sp-grain"></div>
+
+        <!-- Film frame corners -->
+        <span class="sp-corner sp-corner--tl"></span>
+        <span class="sp-corner sp-corner--tr"></span>
+        <span class="sp-corner sp-corner--bl"></span>
+        <span class="sp-corner sp-corner--br"></span>
+
+        <!-- Frame counter -->
+        <div class="sp-frame-tag">
+          <span>FRAME {{ sector.num }}/06</span>
+        </div>
+      </div>
+
+    </div>
+  }
+
+  <!-- Bottom film strip bar -->
+  <div class="sectors-footer" aria-hidden="true">
+    <div class="sectors-footer__perfs">
+      @for (_ of [].constructor(36); track $index) {
+        <span class="sectors-header__perf"></span>
+      }
+    </div>
+    <span class="sectors-footer__label">END OF REEL — FOURWARD PRODUCTION</span>
+  </div>
+
+</div>

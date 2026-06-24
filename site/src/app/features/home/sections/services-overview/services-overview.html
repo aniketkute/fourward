@@ -1,0 +1,28 @@
+<section class="services-overview" id="services">
+  <div class="container">
+    <div class="services-overview__header">
+      <app-section-label number="01" text="Services" />
+      <h2 class="services-overview__title">
+        What we<br><em>produce</em>
+      </h2>
+      <a routerLink="/services" class="services-overview__all">
+        Full services overview →
+      </a>
+    </div>
+
+    <div class="services-overview__grid">
+      @for (svc of services; track svc.num) {
+        <div class="svc-card" (mousemove)="onCardMove($event, card)" (mouseleave)="onCardLeave(card)" #card>
+          <span class="svc-card__num">{{ svc.num }}</span>
+          <h3 class="svc-card__title">{{ svc.title }}</h3>
+          <p class="svc-card__desc">{{ svc.desc }}</p>
+          <div class="svc-card__tags">
+            @for (tag of svc.tags; track tag) {
+              <span class="svc-card__tag">{{ tag }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
