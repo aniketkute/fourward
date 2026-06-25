@@ -1,6 +1,71 @@
 <div class="film-transition" #section>
   <div class="film-transition__sticky">
+
+    <!-- ══ LAYER 1 (z-index 2): Full-screen post cards behind the reel ══ -->
+    <div class="ft-post-stage" #postStage>
+      @for (post of filmPosts; track post.id) {
+        <div class="ft-post-card" [class]="'ft-post-card--' + post.id">
+
+          <!-- Left column: copy -->
+          <div class="ftpc__copy">
+            <!-- Frame number — subtle -->
+            <span class="ftpc__frame-tag">{{ post.frame }} / 13</span>
+
+            <!-- ★ Bold industry badge — the key highlight ★ -->
+            <div class="ftpc__industry-badge" [style.background]="post.accent">
+              {{ post.industry }}
+            </div>
+
+            <p class="ftpc__brand">{{ post.brand }}</p>
+            <h2 class="ftpc__headline" [style.color]="post.accent">{{ post.headline }}</h2>
+            <p class="ftpc__body">{{ post.body }}</p>
+            <ul class="ftpc__features">
+              @for (f of post.features; track f) {
+                <li>
+                  <span class="ftpc__check" [style.color]="post.accent">✓</span>
+                  {{ f }}
+                </li>
+              }
+            </ul>
+            <div class="ftpc__cta" [style.border-color]="post.accent" [style.color]="post.accent">
+              {{ post.cta }}
+            </div>
+            <div class="ftpc__stats">
+              @for (s of post.stats; track s) { <span>{{ s }}</span> }
+            </div>
+          </div>
+
+          <!-- Right column: visual (CSS-only industry art) -->
+          <div class="ftpc__visual">
+            <div class="ftpc__vis-bg"></div>
+            <div class="ftpc__vis-shape"></div>
+            <div class="ftpc__vis-glow"></div>
+            <!-- Large industry watermark behind visual art -->
+            <div class="ftpc__vis-watermark" [style.color]="post.accent">
+              {{ post.industry }}
+            </div>
+          </div>
+
+          <!-- Watermark -->
+          <div class="ftpc__mark">FOURWARD CREATIVE</div>
+
+        </div>
+      }
+    </div>
+
+    <!-- ══ LAYER 2 (z-index 10): Transparent 3D canvas — reel floats in front ══ -->
     <canvas #canvas class="film-transition__canvas"></canvas>
+
+    <!-- ══ LAYER 3 (z-index 15): Post progress counter ══ -->
+    <div class="ft-post-counter" #postCounter>
+      <div class="ft-pc__row">
+        <span class="ft-pc__num">01</span>
+        <span class="ft-pc__tag">Fitness Studio</span>
+      </div>
+      <div class="ft-pc__track">
+        <div class="ft-pc__bar-fill"></div>
+      </div>
+    </div>
 
     <!-- Top label -->
     <div class="film-transition__label">
@@ -8,13 +73,14 @@
       <span class="film-transition__label-text">FOURWARD — IN PRODUCTION</span>
     </div>
 
-    <!-- Bottom scroll cue -->
+    <!-- Scroll cue (visible before posts) -->
     <div class="film-transition__cue">
       <div class="film-transition__cue-line"></div>
       <span class="film-transition__cue-text">Scroll to reveal</span>
     </div>
+
   </div>
 
-  <!-- Scroll height spacer -->
+  <!-- Long spacer: time for 13 posts -->
   <div class="film-transition__spacer"></div>
 </div>

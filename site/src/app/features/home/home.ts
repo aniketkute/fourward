@@ -1,7 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { HeroComponent } from './sections/hero/hero';
 import { FilmTransitionComponent } from './sections/film-transition/film-transition';
-import { SectorsReelComponent } from './sections/sectors-reel/sectors-reel';
 import { BrandStatementComponent } from './sections/brand-statement/brand-statement';
 import { ServicesOverviewComponent } from './sections/services-overview/services-overview';
 import { HowWeWorkComponent } from './sections/how-we-work/how-we-work';
@@ -16,7 +15,7 @@ import { CtaComponent } from './sections/cta/cta';
   imports: [
     HeroComponent,
     FilmTransitionComponent,
-    SectorsReelComponent,
+    CtaComponent,          // ← CTA immediately after reel
     BrandStatementComponent,
     ServicesOverviewComponent,
     HowWeWorkComponent,
@@ -24,13 +23,12 @@ import { CtaComponent } from './sections/cta/cta';
     LabTeaserComponent,
     TeamComponent,
     TestimonialsComponent,
-    CtaComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-hero />
     <app-film-transition />
-    <app-sectors-reel />
+    <app-cta />
     <app-brand-statement />
     <app-services-overview />
     <app-how-we-work />
@@ -38,7 +36,6 @@ import { CtaComponent } from './sections/cta/cta';
     <app-lab-teaser />
     <app-team />
     <app-testimonials [testimonials]="[]" />
-    <app-cta />
   `
 })
 export class HomeComponent {}

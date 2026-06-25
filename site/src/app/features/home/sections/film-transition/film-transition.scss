@@ -1,6 +1,9 @@
-.film-transition {
-  position: relative;
-}
+// ══════════════════════════════════════════════════════════════════
+// LAYOUT
+// ══════════════════════════════════════════════════════════════════
+:host { display: block; }   // Required — prevents Angular inline host collapsing height
+
+.film-transition { position: relative; }
 
 .film-transition__sticky {
   position: sticky;
@@ -8,7 +11,7 @@
   height: 100svh;
   width: 100%;
   overflow: hidden;
-  background: #0d0b08;
+  background: #0a0806;   // Dark bg visible through transparent canvas
 }
 
 .film-transition__canvas {
@@ -17,75 +20,626 @@
   width: 100% !important;
   height: 100% !important;
   display: block;
+  z-index: 10;           // Reel renders here, transparent areas show posts below
+  pointer-events: none;
 }
 
-.film-transition__spacer {
-  height: 500vh;
-}
+// 700vh = time for 13 posts + fall + transition
+.film-transition__spacer { height: 700vh; }
 
-// Top label
+// ── Labels ─────────────────────────────────────────────────────────
 .film-transition__label {
   position: absolute;
   top: clamp(1.5rem, 3vw, 2.5rem);
-  left: var(--container-pad);
-  z-index: 5;
+  left: var(--container-pad, 1.5rem);
+  z-index: 20;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   pointer-events: none;
-
-  &-line {
-    display: block;
-    width: 28px;
-    height: 1px;
-    background: var(--color-accent);
-  }
-
-  &-text {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-accent);
-    opacity: 0.7;
-  }
+  &-line { display: block; width: 28px; height: 1px; background: var(--color-accent, #b8763e); }
+  &-text { font-family: var(--font-mono, monospace); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent, #b8763e); opacity: 0.7; }
 }
 
-// Scroll cue
 .film-transition__cue {
   position: absolute;
   bottom: 2.5rem;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 5;
+  z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
   pointer-events: none;
   animation: cue-pulse 2.5s ease-in-out infinite;
+  .ft-post-stage--visible ~ canvas ~ & { opacity: 0; pointer-events: none; }
+  &-line { width: 1px; height: 44px; background: linear-gradient(to bottom, var(--color-accent, #b8763e), transparent); }
+  &-text { font-family: var(--font-mono, monospace); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.3); writing-mode: vertical-rl; }
+}
+@keyframes cue-pulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
 
-  &-line {
-    width: 1px;
-    height: 44px;
-    background: linear-gradient(to bottom, var(--color-accent), transparent);
+// ══════════════════════════════════════════════════════════════════
+// POST STAGE — behind the reel canvas
+// ══════════════════════════════════════════════════════════════════
+.ft-post-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;         // Below canvas (z-index: 10)
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &--visible { opacity: 1; }
+}
+
+// ── Individual post card — crossfade dissolve (no slide) ──────────
+.ft-post-card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 48% 52%;
+  opacity: 0;
+  transform: scale(1.025);          // Slightly zoomed out when inactive
+
+  // Cinematic crossfade: fade + subtle scale-to-focus
+  transition:
+    opacity  0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+
+  // Vignette to keep reel area readable
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    background:
+      radial-gradient(ellipse 50% 60% at 68% 48%, transparent 25%, rgba(8,6,4,0.55) 65%),
+      radial-gradient(ellipse 35% 55% at 25% 50%, transparent 15%, rgba(8,6,4,0.35) 65%),
+      linear-gradient(to bottom, rgba(8,6,4,0.7) 0%, transparent 12%, transparent 85%, rgba(8,6,4,0.8) 100%);
   }
 
-  &-text {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.2em;
+  &--active {
+    opacity: 1;
+    transform: scale(1);            // Focus — comes into full size
+  }
+}
+
+// ── Copy column (left) ─────────────────────────────────────────────
+.ftpc__copy {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.5rem, 5vw, 5rem) clamp(1.5rem, 4vw, 4rem) clamp(1.5rem, 5vw, 5rem) clamp(1.5rem, 6vw, 6rem);
+  position: relative;
+  z-index: 2;
+}
+
+.ftpc__frame-tag {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.22);
+  margin-bottom: 1rem;
+}
+
+// ★ PRIMARY INDUSTRY BADGE — the catchy eye-catcher ★
+.ftpc__industry-badge {
+  display: inline-block;
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(11px, 1.2vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #0a0806;                // Dark text on colored bg
+  padding: 0.55rem 1.25rem;
+  border-radius: 4px;
+  margin-bottom: 1.25rem;
+  position: relative;
+
+  // Subtle glow matching the badge color
+  box-shadow: 0 0 20px currentColor, 0 4px 16px rgba(0,0,0,0.4);
+
+  // Animated entrance when post activates
+  .ft-post-card--active & {
+    animation: badge-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes badge-pop {
+  from { transform: scale(0.85) translateY(6px); opacity: 0; }
+  to   { transform: scale(1)    translateY(0);   opacity: 1; }
+}
+
+.ftpc__brand {
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(9px, 1vw, 11px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.28);
+  margin: 0 0 1rem;
+}
+
+.ftpc__headline {
+  font-family: var(--font-display, serif);
+  font-size: clamp(2.2rem, 5.5vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.98;
+  text-transform: uppercase;
+  white-space: pre-line;
+  letter-spacing: -0.01em;
+  margin: 0 0 1.25rem;
+}
+
+.ftpc__body {
+  font-family: var(--font-body, sans-serif);
+  font-size: clamp(0.82rem, 1.2vw, 1rem);
+  line-height: 1.65;
+  color: rgba(255,255,255,0.5);
+  white-space: pre-line;
+  margin: 0 0 1.5rem;
+}
+
+.ftpc__features {
+  list-style: none;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  li {
+    font-family: var(--font-mono, monospace);
+    font-size: clamp(9px, 0.95vw, 11px);
+    letter-spacing: 0.06em;
+    color: rgba(255,255,255,0.45);
+  }
+}
+
+.ftpc__check { margin-right: 6px; }
+
+.ftpc__cta {
+  display: inline-block;
+  align-self: flex-start;
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(8px, 0.85vw, 10px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 11px 22px;
+  border: 1.5px solid;
+  border-radius: 2px;
+  margin-bottom: 1.25rem;
+}
+
+.ftpc__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  span {
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    letter-spacing: 0.10em;
+    color: rgba(255,255,255,0.22);
     text-transform: uppercase;
-    color: var(--color-text-tertiary);
-    writing-mode: vertical-rl;
   }
 }
 
-@keyframes cue-pulse {
-  0%, 100% { opacity: 0.5; }
-  50%       { opacity: 1; }
+// ── Visual column (right) — CSS-only industry art ──────────────────
+.ftpc__visual {
+  grid-column: 2;
+  position: relative;
+  overflow: hidden;
 }
 
+.ftpc__vis-bg,
+.ftpc__vis-shape,
+.ftpc__vis-glow { position: absolute; inset: 0; }
+
+// Large semi-transparent industry name as visual background text
+.ftpc__vis-watermark {
+  position: absolute;
+  bottom: -0.05em;
+  right: -0.02em;
+  font-family: var(--font-display, serif);
+  font-size: clamp(4.5rem, 14vw, 11rem);
+  font-weight: 900;
+  line-height: 0.85;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  opacity: 0.10;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1;
+  writing-mode: horizontal-tb;
+  // Truncate to fit — no overflow
+  overflow: hidden;
+  max-width: 100%;
+}
+
+// ── Watermark ─────────────────────────────────────────────────────
+.ftpc__mark {
+  position: absolute;
+  bottom: 1rem;
+  right: clamp(1.5rem, 4vw, 4rem);
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  color: rgba(184,118,62,0.28);
+  text-transform: uppercase;
+  z-index: 2;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PER-INDUSTRY VISUAL DESIGNS
+// ══════════════════════════════════════════════════════════════════
+
+// 01 FITNESS
+.ft-post-card--fitness {
+  background: #070700;
+  .ftpc__vis-bg { background: linear-gradient(155deg, #0f0f00 0%, #221800 55%, #070700 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute;
+      left: 50%; top: 0; transform: translateX(-50%);
+      width: 55%; height: 100%;
+      background: linear-gradient(to bottom, rgba(255,184,0,0.12) 0%, rgba(40,28,0,0.6) 40%, rgba(10,7,0,0.9) 100%);
+      clip-path: polygon(25% 0%, 75% 0%, 88% 18%, 82% 40%, 92% 62%, 100% 88%, 100% 100%, 0% 100%, 0% 88%, 8% 62%, 18% 40%, 12% 18%);
+    }
+    &::after {
+      content: ''; position: absolute;
+      left: 38%; top: 0; width: 24%; height: 100%;
+      background: linear-gradient(to bottom, rgba(255,184,0,0.18) 0%, rgba(255,184,0,0.04) 55%, transparent 100%);
+      clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 55% 35% at 50% 92%, rgba(255,184,0,0.18) 0%, transparent 70%); }
+}
+
+// 02 AUTO DETAILING
+.ft-post-card--carwash {
+  background: #030710;
+  .ftpc__vis-bg { background: linear-gradient(145deg, #050c1a 0%, #081428 55%, #030710 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute;
+      left: 5%; right: 5%; bottom: 15%; height: 45%;
+      background: linear-gradient(to bottom, rgba(5,10,22,0.94) 0%, rgba(3,7,16,0.98) 100%);
+      clip-path: polygon(0% 100%, 0% 58%, 7% 35%, 17% 18%, 28% 10%, 42% 7%, 56% 8%, 68% 14%, 78% 26%, 88% 44%, 96% 60%, 100% 68%, 100% 100%);
+      box-shadow: 0 -3px 24px rgba(0,195,255,0.28);
+    }
+    &::after {
+      content: ''; position: absolute;
+      left: 18%; right: 18%; bottom: 12%; height: 4%;
+      background: radial-gradient(ellipse 80% 100% at 50% 50%, rgba(0,195,255,0.32) 0%, transparent 70%);
+      filter: blur(5px);
+    }
+  }
+  .ftpc__vis-glow {
+    background:
+      radial-gradient(ellipse 55% 25% at 28% 75%, rgba(0,195,255,0.14) 0%, transparent 65%),
+      radial-gradient(ellipse 55% 25% at 72% 75%, rgba(0,195,255,0.14) 0%, transparent 65%);
+  }
+}
+
+// 03 BEAUTY
+.ft-post-card--beauty {
+  background: #0c040b;
+  .ftpc__vis-bg { background: linear-gradient(145deg, #140810 0%, #200c1a 55%, #0c040b 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute;
+      left: 50%; top: 8%; transform: translateX(-50%);
+      width: 65%; height: 78%;
+      background: radial-gradient(ellipse 65% 70% at 50% 38%, rgba(28,7,18,0.5) 0%, rgba(14,3,10,0.92) 65%, transparent 80%);
+      clip-path: ellipse(46% 50% at 50% 38%);
+      box-shadow: 0 0 60px rgba(255,107,157,0.12);
+    }
+    &::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 65% 55% at 50% 8%, rgba(255,107,157,0.16) 0%, transparent 65%);
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 50% 38% at 50% 75%, rgba(255,107,157,0.1) 0%, transparent 70%); }
+}
+
+// 04 RESTAURANT
+.ft-post-card--restaurant {
+  background: #0e0500;
+  .ftpc__vis-bg { background: linear-gradient(155deg, #170800 0%, #261000 55%, #0e0500 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute;
+      left: 47%; bottom: 8%; width: 6%; height: 62%;
+      background: linear-gradient(to top, rgba(255,210,60,0.88) 0%, rgba(255,160,30,0.4) 55%, transparent 100%);
+      box-shadow: 0 0 22px 14px rgba(255,150,20,0.14), 0 0 55px 35px rgba(255,90,10,0.06);
+    }
+    &::after {
+      content: ''; position: absolute;
+      left: 8%; right: 8%; bottom: 20%; height: 6%;
+      background: radial-gradient(ellipse 80% 100% at 50% 50%, rgba(200,95,25,0.38) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 55% 45% at 50% 32%, rgba(255,107,53,0.15) 0%, transparent 70%); }
+}
+
+// 05 REAL ESTATE
+.ft-post-card--realestate {
+  background: #030710;
+  .ftpc__vis-bg { background: linear-gradient(155deg, #040c14 0%, #071220 55%, #030710 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute;
+      left: 50%; transform: translateX(-50%);
+      bottom: 0; width: 42%; height: 88%;
+      background: linear-gradient(to bottom, rgba(7,14,28,0.9) 0%, rgba(4,8,18,0.98) 100%);
+      clip-path: polygon(12% 100%, 12% 26%, 8% 16%, 15% 7%, 50% 0%, 85% 7%, 92% 16%, 88% 26%, 88% 100%);
+      box-shadow:
+        -7px -65px 0 1.5px rgba(201,168,76,0.65), 7px -65px 0 1.5px rgba(201,168,76,0.45),
+        -7px -108px 0 1.5px rgba(201,168,76,0.55), 7px -108px 0 1.5px rgba(201,168,76,0.38),
+        -7px -152px 0 1.5px rgba(201,168,76,0.65), 7px -152px 0 1.5px rgba(201,168,76,0.48);
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 50% 28% at 50% 98%, rgba(201,168,76,0.14) 0%, transparent 70%); }
+}
+
+// 06 CAFE
+.ft-post-card--cafe {
+  background: #0d0700;
+  .ftpc__vis-bg { background: linear-gradient(155deg, #150c00 0%, #201200 55%, #0d0700 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute;
+      left: 50%; bottom: 8%; transform: translateX(-50%);
+      width: 32%; height: 54%;
+      background: linear-gradient(to bottom, rgba(38,22,6,0.88) 0%, rgba(20,10,2,0.97) 100%);
+      clip-path: polygon(8% 0%, 92% 0%, 88% 100%, 12% 100%);
+      box-shadow: 0 0 32px rgba(232,184,122,0.2);
+    }
+    &::after {
+      content: ''; position: absolute;
+      left: 41%; bottom: 60%; width: 18%; height: 24%;
+      background: linear-gradient(to top, rgba(232,184,122,0.5) 0%, transparent 100%);
+      filter: blur(6px); border-radius: 50%;
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 55% 40% at 50% 68%, rgba(232,184,122,0.16) 0%, transparent 70%); }
+}
+
+// 07 FASHION
+.ft-post-card--fashion {
+  background: #080012;
+  .ftpc__vis-bg { background: linear-gradient(145deg, #0e0020 0%, #160028 55%, #080012 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute;
+      left: 50%; top: 3%; transform: translateX(-50%);
+      width: 52%; height: 91%;
+      background: linear-gradient(to bottom, rgba(12,0,22,0.22) 0%, rgba(8,0,16,0.72) 50%, rgba(4,0,8,0.94) 100%);
+      clip-path: polygon(24% 0%, 76% 0%, 83% 14%, 87% 33%, 80% 55%, 92% 100%, 8% 100%, 20% 55%, 13% 33%, 17% 14%);
+      box-shadow: 0 0 55px rgba(224,64,251,0.1);
+    }
+    &::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 65% 45% at 50% 0%, rgba(224,64,251,0.16) 0%, transparent 65%);
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 40% 28% at 50% 88%, rgba(224,64,251,0.1) 0%, transparent 70%); }
+}
+
+// 08 INTERIOR DESIGN
+.ft-post-card--interior {
+  background: #0a0700;
+  .ftpc__vis-bg { background: linear-gradient(145deg, #130e04 0%, #1e1608 55%, #0a0700 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute;
+      right: 8%; top: 8%; width: 38%; height: 62%;
+      background: linear-gradient(135deg, rgba(212,170,64,0.22) 0%, rgba(212,170,64,0.04) 55%, transparent 100%);
+      clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 20% 100%);
+    }
+    &::after {
+      content: ''; position: absolute;
+      left: 0; right: 0; bottom: 26%; height: 1px;
+      background: linear-gradient(to right, transparent, rgba(212,170,64,0.3) 35%, rgba(212,170,64,0.3) 65%, transparent);
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 58% 50% at 72% 32%, rgba(212,170,64,0.14) 0%, transparent 70%); }
+}
+
+// 09 TEXTILE
+.ft-post-card--textile {
+  background: #0a0010;
+  .ftpc__vis-bg { background: linear-gradient(145deg, #100018 0%, #180025 55%, #0a0010 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(135deg, rgba(206,147,216,0.05) 0px, rgba(206,147,216,0.05) 1px, transparent 1px, transparent 28px);
+    }
+    &::after {
+      content: ''; position: absolute; left: 18%; right: 18%; top: 0; bottom: 0;
+      background: radial-gradient(ellipse 80% 100% at 50% 38%, rgba(156,39,176,0.22) 0%, transparent 65%);
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 55% 45% at 50% 50%, rgba(206,147,216,0.1) 0%, transparent 70%); }
+}
+
+// 10 STARTUP
+.ft-post-card--startup {
+  background: #04000e;
+  .ftpc__vis-bg { background: linear-gradient(145deg, #08001a 0%, #0e0028 55%, #04000e 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        linear-gradient(rgba(124,77,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,77,255,0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    &::after {
+      content: ''; position: absolute;
+      left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 58%; height: 58%;
+      background: radial-gradient(circle, rgba(124,77,255,0.24) 0%, transparent 65%);
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 48% 38% at 50% 50%, rgba(124,77,255,0.14) 0%, transparent 70%); }
+}
+
+// 11 LOCAL
+.ft-post-card--local {
+  background: #0c0500;
+  .ftpc__vis-bg { background: linear-gradient(155deg, #140900 0%, #221000 55%, #0c0500 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute;
+      left: 0; right: 0; bottom: 0; height: 68%;
+      background: linear-gradient(to bottom, transparent, rgba(8,4,0,0.96) 78%);
+      clip-path: polygon(
+        0% 100%, 0% 52%, 5% 52%, 5% 36%, 10% 36%, 10% 50%,
+        15% 50%, 15% 26%, 20% 26%, 20% 46%, 25% 46%, 25% 16%,
+        30% 16%, 30% 46%, 35% 46%, 35% 31%, 40% 31%, 40% 50%,
+        45% 50%, 45% 20%, 50% 20%, 50% 50%, 55% 50%, 55% 33%,
+        60% 33%, 60% 50%, 65% 50%, 65% 24%, 70% 24%, 70% 46%,
+        75% 46%, 75% 38%, 80% 38%, 80% 53%, 85% 53%, 85% 40%,
+        90% 40%, 90% 53%, 95% 53%, 95% 58%, 100% 58%, 100% 100%
+      );
+    }
+    &::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: 68%; height: 22%;
+      background: linear-gradient(to bottom, transparent, rgba(255,138,80,0.07));
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 65% 25% at 50% 82%, rgba(255,138,80,0.14) 0%, transparent 70%); }
+}
+
+// 12 NON-PROFIT
+.ft-post-card--nonprofit {
+  background: #010802;
+  .ftpc__vis-bg { background: linear-gradient(145deg, #030e04 0%, #061608 55%, #010802 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute;
+      left: 50%; top: 6%; transform: translateX(-50%);
+      width: 62%; height: 82%;
+      background: radial-gradient(ellipse 70% 85% at 50% 35%, rgba(0,80,20,0.22) 0%, transparent 70%);
+    }
+    &::after {
+      content: ''; position: absolute; left: 28%; right: 28%; top: 8%; height: 62%;
+      background: radial-gradient(ellipse 70% 78% at 50% 28%, rgba(105,240,174,0.13) 0%, transparent 70%);
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 52% 42% at 50% 38%, rgba(105,240,174,0.08) 0%, transparent 70%); }
+}
+
+// 13 COMMERCIAL
+.ft-post-card--commercial {
+  background: #03060e;
+  .ftpc__vis-bg { background: linear-gradient(145deg, #050a16 0%, #0a1422 55%, #03060e 100%); }
+  .ftpc__vis-shape {
+    &::before {
+      content: ''; position: absolute;
+      left: 10%; right: 10%; bottom: 8%; height: 60%;
+      background:
+        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 0%   bottom / 13% 76%,
+        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 18%  bottom / 13% 50%,
+        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 36%  bottom / 13% 92%,
+        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 54%  bottom / 13% 62%,
+        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 72%  bottom / 13% 80%,
+        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 90%  bottom / 13% 38%;
+    }
+    &::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: 8%; height: 1px;
+      background: linear-gradient(to right, transparent, rgba(0,188,212,0.38) 18%, rgba(0,188,212,0.38) 82%, transparent);
+    }
+  }
+  .ftpc__vis-glow { background: radial-gradient(ellipse 58% 38% at 50% 58%, rgba(0,188,212,0.1) 0%, transparent 70%); }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// POST COUNTER (above canvas)
+// ══════════════════════════════════════════════════════════════════
+.ft-post-counter {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  white-space: nowrap;
+
+  &--visible { opacity: 1; }
+}
+
+.ft-pc__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ft-pc__num {
+  font-family: var(--font-display, serif);
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 300;
+  color: rgba(255,255,255,0.5);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ft-pc__tag {
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(8px, 1vw, 10px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+}
+
+// Thin progress bar showing how far through the 13 posts
+.ft-pc__track {
+  width: 120px;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.ft-pc__bar-fill {
+  height: 100%;
+  background: var(--color-accent, #b8763e);
+  border-radius: 1px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// RESPONSIVE
+// ══════════════════════════════════════════════════════════════════
 @media (max-width: 768px) {
-  .film-transition__spacer { height: 380vh; }
+  .ft-post-card {
+    grid-template-columns: 1fr;
+    grid-template-rows: 45% 55%;
+  }
+  .ftpc__copy {
+    grid-row: 2;
+    padding: 1.25rem 1.5rem 5rem;
+    justify-content: flex-start;
+  }
+  .ftpc__visual {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .ftpc__headline { font-size: clamp(1.75rem, 8vw, 2.8rem); }
+  .ftpc__body { display: none; }
+  .film-transition__spacer { height: 600vh; }
 }

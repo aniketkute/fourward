@@ -3,9 +3,9 @@
   "configurations": [
     {
       "name": "fourward",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["ng", "serve", "--port", "4200"],
-      "cwd": "site",
+      "runtimeExecutable": "/Users/aniketsantoshkute/.nvm/versions/node/v22.22.3/bin/node",
+      "runtimeArgs": ["/Users/aniketsantoshkute/projects/fourward/site/node_modules/.bin/ng", "serve", "--port", "4200"],
+      "cwd": "/Users/aniketsantoshkute/projects/fourward/site",
       "port": 4200,
       "autoPort": false
     }

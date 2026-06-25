@@ -1,14 +1,31 @@
-<section class="cta">
+<section class="cta" #ctaSection>
+  <!-- Blurred collage background -->
+  <div class="cta__collage" aria-hidden="true">
+    <div class="cta__tile" style="background: linear-gradient(135deg, #E85D04cc, #E85D0422);"></div>
+    <div class="cta__tile" style="background: linear-gradient(145deg, #C4558Bcc, #C4558B22);"></div>
+    <div class="cta__tile" style="background: linear-gradient(110deg, #2D8B6Acc, #2D8B6A22);"></div>
+    <div class="cta__tile" style="background: linear-gradient(160deg, #9C4C8Ecc, #9C4C8E22);"></div>
+    <div class="cta__tile" style="background: linear-gradient(125deg, #C84B31cc, #C84B3122);"></div>
+    <div class="cta__tile" style="background: linear-gradient(150deg, #4B2D8Bcc, #4B2D8B22);"></div>
+    <div class="cta__tile" style="background: linear-gradient(135deg, #8B6B8Ecc, #8B6B8E22);"></div>
+    <div class="cta__tile" style="background: linear-gradient(120deg, #2D6A8Bcc, #2D6A8B22);"></div>
+    <div class="cta__tile" style="background: linear-gradient(140deg, #6B4226cc, #6B422622);"></div>
+  </div>
+
   <div class="container">
     <div class="cta__inner">
-      <span class="cta__eyebrow">Ready when you are</span>
+      <span class="cta__eyebrow">Let's make it happen</span>
       <h2 class="cta__headline">
-        Let's build something<br>
-        <em>worth remembering.</em>
+        <span class="cta__word">Let's</span>
+        <span class="cta__word">Create</span>
+        <span class="cta__word">Something</span>
+        <span class="cta__word cta__word--accent">Amazing</span>
+        <span class="cta__word">Together</span>
       </h2>
+      <p class="cta__sub">Your brand deserves more than good — it deserves unforgettable.</p>
       <div class="cta__actions">
-        <app-btn [href]="whatsappUrl" [external]="true">Start on WhatsApp</app-btn>
-        <app-btn variant="ghost" routerPath="/contact">Or use the contact form</app-btn>
+        <app-btn [href]="whatsappUrl" [external]="true">Let's Talk</app-btn>
+        <app-btn variant="ghost" routerPath="/contact">Book a Call</app-btn>
       </div>
     </div>
   </div>
