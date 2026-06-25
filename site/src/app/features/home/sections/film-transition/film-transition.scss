@@ -1,7 +1,7 @@
-// ══════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
 // LAYOUT
-// ══════════════════════════════════════════════════════════════════
-:host { display: block; }   // Required — prevents Angular inline host collapsing height
+// ═══════════════════════════════════════════════════════════════
+:host { display: block; }
 
 .film-transition { position: relative; }
 
@@ -11,7 +11,7 @@
   height: 100svh;
   width: 100%;
   overflow: hidden;
-  background: #0a0806;   // Dark bg visible through transparent canvas
+  background: #08060a;
 }
 
 .film-transition__canvas {
@@ -20,626 +20,844 @@
   width: 100% !important;
   height: 100% !important;
   display: block;
-  z-index: 10;           // Reel renders here, transparent areas show posts below
+  z-index: 10;
   pointer-events: none;
 }
 
-// 700vh = time for 13 posts + fall + transition
 .film-transition__spacer { height: 700vh; }
 
-// ── Labels ─────────────────────────────────────────────────────────
 .film-transition__label {
   position: absolute;
-  top: clamp(1.5rem, 3vw, 2.5rem);
+  top: clamp(1rem, 2.5vw, 1.8rem);
   left: var(--container-pad, 1.5rem);
   z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  display: flex; align-items: center; gap: 0.6rem;
   pointer-events: none;
-  &-line { display: block; width: 28px; height: 1px; background: var(--color-accent, #b8763e); }
-  &-text { font-family: var(--font-mono, monospace); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent, #b8763e); opacity: 0.7; }
+  &-line { display: block; width: 24px; height: 1px; background: var(--color-accent, #b8763e); }
+  &-text { font-family: var(--font-mono, monospace); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent, #b8763e); opacity: 0.65; }
 }
 
 .film-transition__cue {
   position: absolute;
-  bottom: 2.5rem;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 1.25rem; left: 50%; transform: translateX(-50%);
   z-index: 20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
   pointer-events: none;
   animation: cue-pulse 2.5s ease-in-out infinite;
-  .ft-post-stage--visible ~ canvas ~ & { opacity: 0; pointer-events: none; }
-  &-line { width: 1px; height: 44px; background: linear-gradient(to bottom, var(--color-accent, #b8763e), transparent); }
-  &-text { font-family: var(--font-mono, monospace); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.3); writing-mode: vertical-rl; }
+  &-line { width: 1px; height: 32px; background: linear-gradient(to bottom, var(--color-accent, #b8763e), transparent); }
+  &-text { font-family: var(--font-mono, monospace); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.22); writing-mode: vertical-rl; }
 }
-@keyframes cue-pulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes cue-pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
 
-// ══════════════════════════════════════════════════════════════════
-// POST STAGE — behind the reel canvas
-// ══════════════════════════════════════════════════════════════════
-.ft-post-stage {
+// ═══════════════════════════════════════════════════════════════
+// SECTION HEADER
+// ═══════════════════════════════════════════════════════════════
+.ft-header {
   position: absolute;
-  inset: 0;
-  z-index: 2;         // Below canvas (z-index: 10)
+  top: clamp(3rem, 6vh, 5rem);
+  left: 0; right: 38%;  // leave right side for reel
+  text-align: left;
+  z-index: 6;
+  padding-left: clamp(1.5rem, 5vw, 5rem);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-
-  &--visible { opacity: 1; }
+  transform: translateY(-10px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  &--visible { opacity: 1; transform: translateY(0); }
 }
 
-// ── Individual post card — crossfade dissolve (no slide) ──────────
-.ft-post-card {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: 48% 52%;
-  opacity: 0;
-  transform: scale(1.025);          // Slightly zoomed out when inactive
-
-  // Cinematic crossfade: fade + subtle scale-to-focus
-  transition:
-    opacity  0.85s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
-
-  // Vignette to keep reel area readable
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 3;
-    background:
-      radial-gradient(ellipse 50% 60% at 68% 48%, transparent 25%, rgba(8,6,4,0.55) 65%),
-      radial-gradient(ellipse 35% 55% at 25% 50%, transparent 15%, rgba(8,6,4,0.35) 65%),
-      linear-gradient(to bottom, rgba(8,6,4,0.7) 0%, transparent 12%, transparent 85%, rgba(8,6,4,0.8) 100%);
-  }
-
-  &--active {
-    opacity: 1;
-    transform: scale(1);            // Focus — comes into full size
-  }
-}
-
-// ── Copy column (left) ─────────────────────────────────────────────
-.ftpc__copy {
-  grid-column: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(1.5rem, 5vw, 5rem) clamp(1.5rem, 4vw, 4rem) clamp(1.5rem, 5vw, 5rem) clamp(1.5rem, 6vw, 6rem);
-  position: relative;
-  z-index: 2;
-}
-
-.ftpc__frame-tag {
+.ft-header__eyebrow {
   display: block;
   font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: rgba(255, 255, 255, 0.22);
-  margin-bottom: 1rem;
+  font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--color-accent, #b8763e);
+  margin-bottom: 0.4rem;
 }
 
-// ★ PRIMARY INDUSTRY BADGE — the catchy eye-catcher ★
-.ftpc__industry-badge {
-  display: inline-block;
-  font-family: var(--font-mono, monospace);
-  font-size: clamp(11px, 1.2vw, 14px);
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #0a0806;                // Dark text on colored bg
-  padding: 0.55rem 1.25rem;
-  border-radius: 4px;
-  margin-bottom: 1.25rem;
-  position: relative;
-
-  // Subtle glow matching the badge color
-  box-shadow: 0 0 20px currentColor, 0 4px 16px rgba(0,0,0,0.4);
-
-  // Animated entrance when post activates
-  .ft-post-card--active & {
-    animation: badge-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-}
-
-@keyframes badge-pop {
-  from { transform: scale(0.85) translateY(6px); opacity: 0; }
-  to   { transform: scale(1)    translateY(0);   opacity: 1; }
-}
-
-.ftpc__brand {
-  font-family: var(--font-mono, monospace);
-  font-size: clamp(9px, 1vw, 11px);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.28);
-  margin: 0 0 1rem;
-}
-
-.ftpc__headline {
+.ft-header__title {
   font-family: var(--font-display, serif);
-  font-size: clamp(2.2rem, 5.5vw, 5.5rem);
-  font-weight: 700;
-  line-height: 0.98;
-  text-transform: uppercase;
-  white-space: pre-line;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-weight: 300; color: #ede6dc; margin: 0 0 0.25rem;
   letter-spacing: -0.01em;
-  margin: 0 0 1.25rem;
 }
 
-.ftpc__body {
-  font-family: var(--font-body, sans-serif);
-  font-size: clamp(0.82rem, 1.2vw, 1rem);
-  line-height: 1.65;
-  color: rgba(255,255,255,0.5);
-  white-space: pre-line;
-  margin: 0 0 1.5rem;
+.ft-header__sub {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px; letter-spacing: 0.08em; color: rgba(255,255,255,0.28); margin: 0;
 }
 
-.ftpc__features {
-  list-style: none;
-  margin: 0 0 1.75rem;
-  padding: 0;
+// ═══════════════════════════════════════════════════════════════
+// CARD STRIP CONTAINER
+// ═══════════════════════════════════════════════════════════════
+$post-w:   340px;
+$post-h:   450px;
+$post-gap: 24px;
+$post-step: $post-w + $post-gap;
+
+.ft-card-section {
+  position: absolute;
+  bottom: clamp(3rem, 8vh, 5rem);
+  left: 0;
+  right: 28%;   // reel pushed to far right, cards get more space
+  z-index: 5;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+  pointer-events: none;
+  &--visible { opacity: 1; transform: translateY(0); }
+}
+
+.ft-card-wrap {
+  overflow: hidden;
+  height: $post-h + 4px;
+  // Fade left/right edges for premium look
+  mask-image: linear-gradient(to right, transparent 0%, black 5%, black 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 90%, transparent 100%);
+}
+
+.ft-card-track {
+  display: flex;
+  gap: $post-gap;
+  height: $post-h;
+  will-change: transform;
+  // No CSS transition — RAF drives this at 60fps
+  padding-left: 2rem;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// POST CARD BASE — social media post style
+// ═══════════════════════════════════════════════════════════════
+.ft-post {
+  flex-shrink: 0;
+  width: $post-w;
+  height: $post-h;
+  border-radius: 14px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  li {
-    font-family: var(--font-mono, monospace);
-    font-size: clamp(9px, 0.95vw, 11px);
-    letter-spacing: 0.06em;
-    color: rgba(255,255,255,0.45);
+  background: #12100d;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 12px 48px rgba(0,0,0,0.7), 0 0 0 0.5px rgba(255,255,255,0.04) inset;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: default;
+
+  &:hover {
+    transform: translateY(-6px) scale(1.015);
+    box-shadow: 0 22px 65px rgba(0,0,0,0.75);
   }
 }
 
-.ftpc__check { margin-right: 6px; }
-
-.ftpc__cta {
-  display: inline-block;
-  align-self: flex-start;
-  font-family: var(--font-mono, monospace);
-  font-size: clamp(8px, 0.85vw, 10px);
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  padding: 11px 22px;
-  border: 1.5px solid;
-  border-radius: 2px;
-  margin-bottom: 1.25rem;
-}
-
-.ftpc__stats {
+// ── Instagram-style header ─────────────────────────────────────
+.ft-post__header {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.25rem;
-  span {
-    font-family: var(--font-mono, monospace);
-    font-size: 8.5px;
-    letter-spacing: 0.10em;
-    color: rgba(255,255,255,0.22);
-    text-transform: uppercase;
-  }
+  align-items: center;
+  gap: 0.55rem;
+  padding: 10px 12px 8px;
+  background: rgba(8,6,10,0.6);
+  backdrop-filter: blur(8px);
+  flex-shrink: 0;
 }
 
-// ── Visual column (right) — CSS-only industry art ──────────────────
-.ftpc__visual {
-  grid-column: 2;
-  position: relative;
-  overflow: hidden;
+.ft-post__avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
 }
 
-.ftpc__vis-bg,
-.ftpc__vis-shape,
-.ftpc__vis-glow { position: absolute; inset: 0; }
-
-// Large semi-transparent industry name as visual background text
-.ftpc__vis-watermark {
-  position: absolute;
-  bottom: -0.05em;
-  right: -0.02em;
+.ft-post__avatar-letter {
   font-family: var(--font-display, serif);
-  font-size: clamp(4.5rem, 14vw, 11rem);
-  font-weight: 900;
-  line-height: 0.85;
-  text-transform: uppercase;
-  letter-spacing: -0.03em;
-  opacity: 0.10;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 1;
-  writing-mode: horizontal-tb;
-  // Truncate to fit — no overflow
-  overflow: hidden;
-  max-width: 100%;
+  font-size: 14px; font-weight: 700; line-height: 1;
 }
 
-// ── Watermark ─────────────────────────────────────────────────────
-.ftpc__mark {
-  position: absolute;
-  bottom: 1rem;
-  right: clamp(1.5rem, 4vw, 4rem);
+.ft-post__handle-wrap {
+  flex: 1;
+  display: flex; flex-direction: column; gap: 1px;
+  min-width: 0;
+}
+
+.ft-post__handle {
   font-family: var(--font-mono, monospace);
-  font-size: 8px;
-  letter-spacing: 0.22em;
-  color: rgba(184,118,62,0.28);
+  font-size: 9.5px; letter-spacing: 0.04em;
+  color: rgba(255,255,255,0.85);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.ft-post__time {
+  font-family: var(--font-mono, monospace);
+  font-size: 7.5px; color: rgba(255,255,255,0.3);
+}
+
+.ft-post__follow {
+  font-family: var(--font-mono, monospace);
+  font-size: 8px; font-weight: 700; letter-spacing: 0.12em;
   text-transform: uppercase;
-  z-index: 2;
+  flex-shrink: 0;
+  cursor: pointer;
 }
 
-// ══════════════════════════════════════════════════════════════════
-// PER-INDUSTRY VISUAL DESIGNS
-// ══════════════════════════════════════════════════════════════════
-
-// 01 FITNESS
-.ft-post-card--fitness {
-  background: #070700;
-  .ftpc__vis-bg { background: linear-gradient(155deg, #0f0f00 0%, #221800 55%, #070700 100%); }
-  .ftpc__vis-shape {
-    &::before {
-      content: ''; position: absolute;
-      left: 50%; top: 0; transform: translateX(-50%);
-      width: 55%; height: 100%;
-      background: linear-gradient(to bottom, rgba(255,184,0,0.12) 0%, rgba(40,28,0,0.6) 40%, rgba(10,7,0,0.9) 100%);
-      clip-path: polygon(25% 0%, 75% 0%, 88% 18%, 82% 40%, 92% 62%, 100% 88%, 100% 100%, 0% 100%, 0% 88%, 8% 62%, 18% 40%, 12% 18%);
-    }
-    &::after {
-      content: ''; position: absolute;
-      left: 38%; top: 0; width: 24%; height: 100%;
-      background: linear-gradient(to bottom, rgba(255,184,0,0.18) 0%, rgba(255,184,0,0.04) 55%, transparent 100%);
-      clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
-    }
-  }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 55% 35% at 50% 92%, rgba(255,184,0,0.18) 0%, transparent 70%); }
+// ── Main visual / photo area ──────────────────────────────────
+.ft-post__visual {
+  position: relative;
+  height: 230px;  // ~51% of 450px
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
-// 02 AUTO DETAILING
-.ft-post-card--carwash {
-  background: #030710;
-  .ftpc__vis-bg { background: linear-gradient(145deg, #050c1a 0%, #081428 55%, #030710 100%); }
-  .ftpc__vis-shape {
+.ft-post__vis-bg,
+.ft-post__vis-subject,
+.ft-post__vis-light {
+  position: absolute;
+  inset: 0;
+}
+
+.ft-post__badge {
+  position: absolute;
+  top: 10px; left: 10px;
+  z-index: 3;
+  font-family: var(--font-mono, monospace);
+  font-size: 7.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #0a0806;
+  padding: 3px 8px;
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+.ft-post__imgtext {
+  position: absolute;
+  bottom: 10px; left: 12px; right: 12px;
+  z-index: 3;
+  font-family: var(--font-display, serif);
+  font-size: 18px; font-weight: 700; line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: pre-line;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+  // accent color applied via [style.color]
+}
+
+// ── Post body ─────────────────────────────────────────────────
+.ft-post__body {
+  flex: 1;
+  padding: 10px 12px 8px;
+  display: flex; flex-direction: column; gap: 5px;
+  overflow: hidden;
+}
+
+.ft-post__tag {
+  font-family: var(--font-mono, monospace);
+  font-size: 7px; letter-spacing: 0.14em; text-transform: uppercase;
+  // accent color via [style.color]
+}
+
+.ft-post__caption {
+  font-family: var(--font-body, sans-serif);
+  font-size: 11px; line-height: 1.5;
+  color: rgba(255,255,255,0.5);
+  margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ft-post__cta-row { margin-top: auto; }
+
+.ft-post__cta {
+  display: inline-block;
+  font-family: var(--font-mono, monospace);
+  font-size: 8px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 5px 12px;
+  border: 1px solid;
+  border-radius: 2px;
+  // accent color via [style]
+}
+
+// ── Engagement ────────────────────────────────────────────────
+.ft-post__engagement {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px 9px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  flex-shrink: 0;
+}
+
+.ft-post__likes {
+  display: flex; align-items: center; gap: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px; letter-spacing: 0.06em;
+  color: rgba(255,107,107,0.85);
+  svg { width: 11px; height: 10px; }
+}
+
+.ft-post__brand {
+  font-family: var(--font-mono, monospace);
+  font-size: 7.5px; letter-spacing: 0.18em;
+  color: rgba(184,118,62,0.4); text-transform: uppercase;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PER-INDUSTRY PHOTO SIMULATIONS
+// Each has: vis-bg (base photo atmosphere) + vis-subject (main element) + vis-light (glow)
+// ═══════════════════════════════════════════════════════════════
+
+// ── 01 FITNESS — Gold gym spotlight + muscular silhouette ─────
+.ft-post--fitness {
+  .ft-post__vis-bg {
+    background: linear-gradient(175deg, #0a0a00 0%, #1e1600 50%, #0a0800 100%);
+  }
+  .ft-post__vis-subject {
+    // Athlete silhouette
     &::before {
       content: ''; position: absolute;
-      left: 5%; right: 5%; bottom: 15%; height: 45%;
-      background: linear-gradient(to bottom, rgba(5,10,22,0.94) 0%, rgba(3,7,16,0.98) 100%);
-      clip-path: polygon(0% 100%, 0% 58%, 7% 35%, 17% 18%, 28% 10%, 42% 7%, 56% 8%, 68% 14%, 78% 26%, 88% 44%, 96% 60%, 100% 68%, 100% 100%);
-      box-shadow: 0 -3px 24px rgba(0,195,255,0.28);
+      left: 52%; top: 5%; width: 38%; height: 90%;
+      background: linear-gradient(to bottom, rgba(255,190,0,0.08) 0%, rgba(35,24,0,0.75) 35%, rgba(12,8,0,0.9) 100%);
+      clip-path: polygon(28% 0%, 72% 0%, 86% 12%, 82% 30%, 92% 55%, 96% 82%, 96% 100%, 4% 100%, 4% 82%, 8% 55%, 18% 30%, 14% 12%);
+      box-shadow: 0 0 35px rgba(255,190,0,0.15);
     }
+    // Barbell shape
     &::after {
       content: ''; position: absolute;
-      left: 18%; right: 18%; bottom: 12%; height: 4%;
-      background: radial-gradient(ellipse 80% 100% at 50% 50%, rgba(0,195,255,0.32) 0%, transparent 70%);
-      filter: blur(5px);
+      left: 10%; top: 40%; width: 45%; height: 8%;
+      background: linear-gradient(to right, rgba(255,190,0,0.4), rgba(255,190,0,0.15));
+      border-radius: 4px;
     }
   }
-  .ftpc__vis-glow {
+  .ft-post__vis-light {
     background:
-      radial-gradient(ellipse 55% 25% at 28% 75%, rgba(0,195,255,0.14) 0%, transparent 65%),
-      radial-gradient(ellipse 55% 25% at 72% 75%, rgba(0,195,255,0.14) 0%, transparent 65%);
+      radial-gradient(ellipse 45% 70% at 55% 25%, rgba(255,190,0,0.22) 0%, transparent 65%),
+      radial-gradient(ellipse 80% 40% at 50% 95%, rgba(180,120,0,0.3) 0%, transparent 70%);
+    // Spotlight beam
+    &::before {
+      content: ''; position: absolute;
+      left: 42%; top: 0; width: 22%; height: 55%;
+      background: linear-gradient(to bottom, rgba(255,190,0,0.25) 0%, transparent 100%);
+      clip-path: polygon(18% 0%, 82% 0%, 100% 100%, 0% 100%);
+    }
   }
 }
 
-// 03 BEAUTY
-.ft-post-card--beauty {
-  background: #0c040b;
-  .ftpc__vis-bg { background: linear-gradient(145deg, #140810 0%, #200c1a 55%, #0c040b 100%); }
-  .ftpc__vis-shape {
+// ── 02 CAFÉ — Espresso warmth + latte art ────────────────────
+.ft-post--cafe {
+  .ft-post__vis-bg {
+    background: linear-gradient(160deg, #0d0700 0%, #1e0e00 50%, #0d0700 100%);
+  }
+  .ft-post__vis-subject {
+    // Coffee cup
     &::before {
       content: ''; position: absolute;
-      left: 50%; top: 8%; transform: translateX(-50%);
-      width: 65%; height: 78%;
-      background: radial-gradient(ellipse 65% 70% at 50% 38%, rgba(28,7,18,0.5) 0%, rgba(14,3,10,0.92) 65%, transparent 80%);
-      clip-path: ellipse(46% 50% at 50% 38%);
-      box-shadow: 0 0 60px rgba(255,107,157,0.12);
+      left: 50%; bottom: 6%; transform: translateX(-50%);
+      width: 44%; height: 58%;
+      background:
+        radial-gradient(ellipse 85% 20% at 50% 22%, rgba(50,25,5,0.35) 0%, transparent 55%),
+        linear-gradient(to bottom, rgba(40,20,5,0.9) 0%, rgba(22,10,2,0.95) 100%);
+      clip-path: polygon(8% 0%, 92% 0%, 88% 100%, 12% 100%);
+      box-shadow: 0 0 30px rgba(232,184,122,0.25);
     }
+    // Coffee surface inside cup
     &::after {
-      content: ''; position: absolute; inset: 0;
-      background: radial-gradient(ellipse 65% 55% at 50% 8%, rgba(255,107,157,0.16) 0%, transparent 65%);
+      content: ''; position: absolute;
+      left: 50%; bottom: 56%; transform: translateX(-48%);
+      width: 36%; height: 7%;
+      background: radial-gradient(ellipse 100% 100%, rgba(160,90,20,0.9), rgba(100,50,10,0.95));
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(232,150,50,0.2);
     }
   }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 50% 38% at 50% 75%, rgba(255,107,157,0.1) 0%, transparent 70%); }
-}
-
-// 04 RESTAURANT
-.ft-post-card--restaurant {
-  background: #0e0500;
-  .ftpc__vis-bg { background: linear-gradient(155deg, #170800 0%, #261000 55%, #0e0500 100%); }
-  .ftpc__vis-shape {
+  .ft-post__vis-light {
+    background:
+      radial-gradient(ellipse 55% 45% at 50% 68%, rgba(232,184,122,0.2) 0%, transparent 68%),
+      radial-gradient(circle 25px at 20% 20%, rgba(255,220,150,0.12) 0%, transparent 100%),
+      radial-gradient(circle 18px at 75% 15%, rgba(255,200,120,0.1) 0%, transparent 100%);
+    // Steam wisps
     &::before {
       content: ''; position: absolute;
-      left: 47%; bottom: 8%; width: 6%; height: 62%;
-      background: linear-gradient(to top, rgba(255,210,60,0.88) 0%, rgba(255,160,30,0.4) 55%, transparent 100%);
-      box-shadow: 0 0 22px 14px rgba(255,150,20,0.14), 0 0 55px 35px rgba(255,90,10,0.06);
+      left: 43%; bottom: 62%; width: 14%; height: 28%;
+      background: linear-gradient(to top, rgba(232,184,122,0.5) 0%, transparent 100%);
+      filter: blur(5px); border-radius: 50% 50% 0 0;
     }
+  }
+}
+
+// ── 03 RESTAURANT — Candlelit fine dining ────────────────────
+.ft-post--restaurant {
+  .ft-post__vis-bg {
+    background: linear-gradient(160deg, #0e0500 0%, #240c00 50%, #0e0500 100%);
+  }
+  .ft-post__vis-subject {
+    // Wine glass
+    &::before {
+      content: ''; position: absolute;
+      left: 50%; top: 5%; transform: translateX(-50%);
+      width: 22%; height: 75%;
+      background: linear-gradient(to bottom, rgba(200,100,80,0.12) 0%, rgba(100,40,20,0.05) 40%, transparent 100%);
+      border: 1px solid rgba(200,120,80,0.2);
+      clip-path: polygon(30% 0%, 70% 0%, 85% 35%, 80% 65%, 55% 68%, 55% 88%, 80% 88%, 80% 100%, 20% 100%, 20% 88%, 45% 88%, 45% 68%, 20% 65%, 15% 35%);
+    }
+    // Plate
     &::after {
       content: ''; position: absolute;
-      left: 8%; right: 8%; bottom: 20%; height: 6%;
-      background: radial-gradient(ellipse 80% 100% at 50% 50%, rgba(200,95,25,0.38) 0%, transparent 70%);
+      left: 10%; right: 10%; bottom: 8%; height: 10%;
+      background: radial-gradient(ellipse, rgba(200,100,50,0.35), transparent 70%);
       border-radius: 50%;
     }
   }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 55% 45% at 50% 32%, rgba(255,107,53,0.15) 0%, transparent 70%); }
+  .ft-post__vis-light {
+    background:
+      radial-gradient(ellipse 50% 45% at 50% 32%, rgba(255,160,40,0.2) 0%, transparent 65%);
+    // Candle flame
+    &::before {
+      content: ''; position: absolute;
+      left: 49%; top: 4%; width: 2%; height: 18%;
+      background: linear-gradient(to top, rgba(255,210,60,0.95) 0%, rgba(255,130,20,0.6) 50%, transparent 100%);
+      box-shadow: 0 0 18px 10px rgba(255,150,20,0.18), 0 0 40px 25px rgba(255,80,10,0.08);
+      border-radius: 50% 50% 30% 30%;
+    }
+  }
 }
 
-// 05 REAL ESTATE
-.ft-post-card--realestate {
-  background: #030710;
-  .ftpc__vis-bg { background: linear-gradient(155deg, #040c14 0%, #071220 55%, #030710 100%); }
-  .ftpc__vis-shape {
+// ── 04 REAL ESTATE — Luxury tower at night ───────────────────
+.ft-post--realestate {
+  .ft-post__vis-bg {
+    background: linear-gradient(160deg, #030710 0%, #060f1e 50%, #030710 100%);
+    // Stars
+    &::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(circle 2px at 15% 20%, rgba(255,255,255,0.7), transparent 3px),
+        radial-gradient(circle 1.5px at 30% 12%, rgba(255,255,255,0.5), transparent 2px),
+        radial-gradient(circle 1px at 55% 8%, rgba(255,255,255,0.6), transparent 2px),
+        radial-gradient(circle 2px at 75% 15%, rgba(255,255,255,0.5), transparent 3px),
+        radial-gradient(circle 1px at 85% 25%, rgba(255,255,255,0.4), transparent 2px);
+    }
+  }
+  .ft-post__vis-subject {
+    // Building
     &::before {
       content: ''; position: absolute;
       left: 50%; transform: translateX(-50%);
-      bottom: 0; width: 42%; height: 88%;
-      background: linear-gradient(to bottom, rgba(7,14,28,0.9) 0%, rgba(4,8,18,0.98) 100%);
-      clip-path: polygon(12% 100%, 12% 26%, 8% 16%, 15% 7%, 50% 0%, 85% 7%, 92% 16%, 88% 26%, 88% 100%);
+      bottom: 0; width: 45%; height: 88%;
+      background: linear-gradient(to bottom, rgba(8,14,28,0.9), rgba(4,8,16,0.97));
+      clip-path: polygon(12% 100%, 12% 22%, 8% 12%, 16% 5%, 50% 0%, 84% 5%, 92% 12%, 88% 22%, 88% 100%);
+      // Golden windows
       box-shadow:
-        -7px -65px 0 1.5px rgba(201,168,76,0.65), 7px -65px 0 1.5px rgba(201,168,76,0.45),
-        -7px -108px 0 1.5px rgba(201,168,76,0.55), 7px -108px 0 1.5px rgba(201,168,76,0.38),
-        -7px -152px 0 1.5px rgba(201,168,76,0.65), 7px -152px 0 1.5px rgba(201,168,76,0.48);
+        -8px -55px 0 2px rgba(201,168,76,0.7), 8px -55px 0 2px rgba(201,168,76,0.5),
+        -8px -95px 0 2px rgba(201,168,76,0.6), 8px -95px 0 2px rgba(201,168,76,0.4),
+        -8px -135px 0 2px rgba(201,168,76,0.7), 8px -135px 0 2px rgba(201,168,76,0.5),
+        0px -165px 0 2px rgba(201,168,76,0.85);
     }
   }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 50% 28% at 50% 98%, rgba(201,168,76,0.14) 0%, transparent 70%); }
+  .ft-post__vis-light {
+    background: radial-gradient(ellipse 50% 25% at 50% 100%, rgba(201,168,76,0.18) 0%, transparent 70%);
+  }
 }
 
-// 06 CAFE
-.ft-post-card--cafe {
-  background: #0d0700;
-  .ftpc__vis-bg { background: linear-gradient(155deg, #150c00 0%, #201200 55%, #0d0700 100%); }
-  .ftpc__vis-shape {
+// ── 05 CAR WASH — Midnight detailing, cyan headlights ────────
+.ft-post--carwash {
+  .ft-post__vis-bg {
+    background: linear-gradient(155deg, #03060e 0%, #060c18 55%, #030810 100%);
+  }
+  .ft-post__vis-subject {
+    // Car body
     &::before {
       content: ''; position: absolute;
-      left: 50%; bottom: 8%; transform: translateX(-50%);
-      width: 32%; height: 54%;
-      background: linear-gradient(to bottom, rgba(38,22,6,0.88) 0%, rgba(20,10,2,0.97) 100%);
-      clip-path: polygon(8% 0%, 92% 0%, 88% 100%, 12% 100%);
-      box-shadow: 0 0 32px rgba(232,184,122,0.2);
+      left: 3%; right: 3%; bottom: 18%; height: 48%;
+      background: linear-gradient(to bottom, rgba(6,14,28,0.92), rgba(3,8,18,0.97));
+      clip-path: polygon(0% 100%, 0% 56%, 7% 30%, 16% 14%, 28% 7%, 42% 4%, 56% 5%, 68% 11%, 78% 22%, 88% 42%, 94% 58%, 100% 65%, 100% 100%);
+      box-shadow: 0 -4px 25px rgba(0,195,255,0.3), 0 0 50px rgba(0,100,200,0.15);
     }
+    // Road/ground reflection
     &::after {
       content: ''; position: absolute;
-      left: 41%; bottom: 60%; width: 18%; height: 24%;
-      background: linear-gradient(to top, rgba(232,184,122,0.5) 0%, transparent 100%);
-      filter: blur(6px); border-radius: 50%;
+      left: 3%; right: 3%; bottom: 8%; height: 12%;
+      background: radial-gradient(ellipse 80% 100% at 50% 0%, rgba(0,195,255,0.15) 0%, transparent 70%);
+      filter: blur(5px);
     }
   }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 55% 40% at 50% 68%, rgba(232,184,122,0.16) 0%, transparent 70%); }
+  .ft-post__vis-light {
+    // Headlight beams
+    background:
+      radial-gradient(ellipse 55% 30% at 22% 72%, rgba(0,195,255,0.35) 0%, transparent 65%),
+      radial-gradient(ellipse 55% 30% at 78% 72%, rgba(0,195,255,0.35) 0%, transparent 65%);
+    // Water spray effect
+    &::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(circle 3px at 15% 30%, rgba(0,195,255,0.4), transparent),
+        radial-gradient(circle 2px at 25% 20%, rgba(0,195,255,0.3), transparent),
+        radial-gradient(circle 3px at 70% 35%, rgba(0,195,255,0.4), transparent),
+        radial-gradient(circle 2px at 80% 22%, rgba(0,195,255,0.3), transparent),
+        radial-gradient(circle 2px at 50% 15%, rgba(0,195,255,0.3), transparent);
+    }
+  }
 }
 
-// 07 FASHION
-.ft-post-card--fashion {
-  background: #080012;
-  .ftpc__vis-bg { background: linear-gradient(145deg, #0e0020 0%, #160028 55%, #080012 100%); }
-  .ftpc__vis-shape {
+// ── 06 FASHION — Editorial spotlight on figure ───────────────
+.ft-post--fashion {
+  .ft-post__vis-bg {
+    background: linear-gradient(150deg, #080012 0%, #120020 55%, #080012 100%);
+  }
+  .ft-post__vis-subject {
+    // Fashion figure (slim silhouette)
     &::before {
       content: ''; position: absolute;
       left: 50%; top: 3%; transform: translateX(-50%);
-      width: 52%; height: 91%;
-      background: linear-gradient(to bottom, rgba(12,0,22,0.22) 0%, rgba(8,0,16,0.72) 50%, rgba(4,0,8,0.94) 100%);
-      clip-path: polygon(24% 0%, 76% 0%, 83% 14%, 87% 33%, 80% 55%, 92% 100%, 8% 100%, 20% 55%, 13% 33%, 17% 14%);
-      box-shadow: 0 0 55px rgba(224,64,251,0.1);
+      width: 48%; height: 92%;
+      background: linear-gradient(to bottom, rgba(12,0,22,0.18) 0%, rgba(8,0,16,0.72) 55%, rgba(4,0,8,0.92) 100%);
+      clip-path: polygon(24% 0%, 76% 0%, 84% 12%, 88% 30%, 80% 52%, 90% 78%, 92% 100%, 8% 100%, 10% 78%, 20% 52%, 12% 30%, 16% 12%);
+      box-shadow: 0 0 55px rgba(224,64,251,0.12);
     }
+    // Flowing fabric
     &::after {
-      content: ''; position: absolute; inset: 0;
-      background: radial-gradient(ellipse 65% 45% at 50% 0%, rgba(224,64,251,0.16) 0%, transparent 65%);
+      content: ''; position: absolute;
+      left: 8%; top: 40%; width: 30%; height: 55%;
+      background: linear-gradient(145deg, rgba(224,64,251,0.12) 0%, transparent 60%);
+      clip-path: polygon(0% 0%, 100% 20%, 80% 100%, 0% 100%);
     }
   }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 40% 28% at 50% 88%, rgba(224,64,251,0.1) 0%, transparent 70%); }
+  .ft-post__vis-light {
+    background:
+      radial-gradient(ellipse 55% 45% at 50% 0%, rgba(224,64,251,0.22) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 30% at 50% 95%, rgba(224,64,251,0.12) 0%, transparent 70%);
+  }
 }
 
-// 08 INTERIOR DESIGN
-.ft-post-card--interior {
-  background: #0a0700;
-  .ftpc__vis-bg { background: linear-gradient(145deg, #130e04 0%, #1e1608 55%, #0a0700 100%); }
-  .ftpc__vis-shape {
+// ── 07 INTERIOR DESIGN — Warm architectural light ────────────
+.ft-post--interior {
+  .ft-post__vis-bg {
+    background: linear-gradient(150deg, #0a0700 0%, #1c1406 55%, #0a0700 100%);
+  }
+  .ft-post__vis-subject {
+    // Furniture silhouette (sofa)
     &::before {
       content: ''; position: absolute;
-      right: 8%; top: 8%; width: 38%; height: 62%;
+      left: 5%; right: 5%; bottom: 15%; height: 35%;
+      background: linear-gradient(to bottom, rgba(35,22,8,0.7) 0%, rgba(20,12,4,0.85) 100%);
+      clip-path: polygon(0% 100%, 0% 40%, 5% 30%, 5% 0%, 95% 0%, 95% 30%, 100% 40%, 100% 100%);
+      box-shadow: 0 0 20px rgba(212,170,64,0.1);
+    }
+    // Table lamp silhouette
+    &::after {
+      content: ''; position: absolute;
+      right: 12%; top: 5%; width: 20%; height: 55%;
+      background: linear-gradient(to bottom, rgba(212,170,64,0.08) 0%, rgba(212,170,64,0.3) 40%, transparent 65%);
+      clip-path: polygon(30% 0%, 70% 0%, 90% 45%, 10% 45%);
+    }
+  }
+  .ft-post__vis-light {
+    background:
+      radial-gradient(ellipse 55% 60% at 78% 38%, rgba(212,170,64,0.22) 0%, transparent 65%),
+      radial-gradient(ellipse 35% 20% at 50% 100%, rgba(212,170,64,0.15) 0%, transparent 70%);
+    // Window light shaft
+    &::before {
+      content: ''; position: absolute;
+      right: 5%; top: 0; width: 32%; height: 65%;
       background: linear-gradient(135deg, rgba(212,170,64,0.22) 0%, rgba(212,170,64,0.04) 55%, transparent 100%);
-      clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 20% 100%);
-    }
-    &::after {
-      content: ''; position: absolute;
-      left: 0; right: 0; bottom: 26%; height: 1px;
-      background: linear-gradient(to right, transparent, rgba(212,170,64,0.3) 35%, rgba(212,170,64,0.3) 65%, transparent);
+      clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 18% 100%);
     }
   }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 58% 50% at 72% 32%, rgba(212,170,64,0.14) 0%, transparent 70%); }
 }
 
-// 09 TEXTILE
-.ft-post-card--textile {
-  background: #0a0010;
-  .ftpc__vis-bg { background: linear-gradient(145deg, #100018 0%, #180025 55%, #0a0010 100%); }
-  .ftpc__vis-shape {
+// ── 08 TEXTILE — Rich fabric depth + weave pattern ───────────
+.ft-post--textile {
+  .ft-post__vis-bg {
+    background: linear-gradient(150deg, #0a0012 0%, #16001e 55%, #0a0012 100%);
+    // Weave texture
     &::before {
       content: ''; position: absolute; inset: 0;
       background:
-        repeating-linear-gradient(135deg, rgba(206,147,216,0.05) 0px, rgba(206,147,216,0.05) 1px, transparent 1px, transparent 28px);
-    }
-    &::after {
-      content: ''; position: absolute; left: 18%; right: 18%; top: 0; bottom: 0;
-      background: radial-gradient(ellipse 80% 100% at 50% 38%, rgba(156,39,176,0.22) 0%, transparent 65%);
+        repeating-linear-gradient(45deg, rgba(206,147,216,0.07) 0px, rgba(206,147,216,0.07) 1px, transparent 1px, transparent 18px),
+        repeating-linear-gradient(-45deg, rgba(206,147,216,0.04) 0px, rgba(206,147,216,0.04) 1px, transparent 1px, transparent 18px);
     }
   }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 55% 45% at 50% 50%, rgba(206,147,216,0.1) 0%, transparent 70%); }
-}
-
-// 10 STARTUP
-.ft-post-card--startup {
-  background: #04000e;
-  .ftpc__vis-bg { background: linear-gradient(145deg, #08001a 0%, #0e0028 55%, #04000e 100%); }
-  .ftpc__vis-shape {
+  .ft-post__vis-subject {
+    // Draped fabric
     &::before {
-      content: ''; position: absolute; inset: 0;
-      background:
-        linear-gradient(rgba(124,77,255,0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(124,77,255,0.06) 1px, transparent 1px);
-      background-size: 32px 32px;
+      content: ''; position: absolute;
+      left: 15%; right: 15%; top: 0; bottom: 0;
+      background: radial-gradient(ellipse 75% 95% at 50% 40%, rgba(180,100,220,0.25) 0%, transparent 68%);
+      filter: blur(2px);
     }
+    // Fold lines
     &::after {
       content: ''; position: absolute;
-      left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: 58%; height: 58%;
-      background: radial-gradient(circle, rgba(124,77,255,0.24) 0%, transparent 65%);
+      left: 30%; top: 10%; width: 2px; height: 80%;
+      background: linear-gradient(to bottom, transparent, rgba(206,147,216,0.3) 30%, rgba(206,147,216,0.3) 70%, transparent);
     }
   }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 48% 38% at 50% 50%, rgba(124,77,255,0.14) 0%, transparent 70%); }
+  .ft-post__vis-light {
+    background: radial-gradient(ellipse 60% 50% at 50% 45%, rgba(206,147,216,0.12) 0%, transparent 70%);
+  }
 }
 
-// 11 LOCAL
-.ft-post-card--local {
-  background: #0c0500;
-  .ftpc__vis-bg { background: linear-gradient(155deg, #140900 0%, #221000 55%, #0c0500 100%); }
-  .ftpc__vis-shape {
+// ── 09 JEWELLERY — Diamond sparkle on velvet black ───────────
+.ft-post--jewellery {
+  .ft-post__vis-bg {
+    background: linear-gradient(150deg, #080510 0%, #10081c 55%, #080510 100%);
+  }
+  .ft-post__vis-subject {
+    // Ring silhouette
     &::before {
       content: ''; position: absolute;
-      left: 0; right: 0; bottom: 0; height: 68%;
-      background: linear-gradient(to bottom, transparent, rgba(8,4,0,0.96) 78%);
+      left: 50%; top: 30%; transform: translateX(-50%);
+      width: 35%; height: 50%;
+      border: 2.5px solid rgba(255,215,0,0.5);
+      border-radius: 50%;
+      box-shadow: 0 0 25px rgba(255,215,0,0.25), inset 0 0 18px rgba(255,215,0,0.1);
+    }
+    // Diamond on ring
+    &::after {
+      content: ''; position: absolute;
+      left: 50%; top: 28%; transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-bottom: 18px solid rgba(255,255,255,0.88);
+      filter: drop-shadow(0 0 12px rgba(255,255,255,0.7));
+    }
+  }
+  .ft-post__vis-light {
+    // Sparkle points
+    background:
+      radial-gradient(circle 4px at 25% 20%, rgba(255,255,255,0.95), transparent 6px),
+      radial-gradient(circle 3px at 72% 18%, rgba(255,215,0,0.9), transparent 5px),
+      radial-gradient(circle 2px at 40% 75%, rgba(255,255,255,0.7), transparent 4px),
+      radial-gradient(circle 3px at 65% 68%, rgba(180,160,255,0.8), transparent 5px),
+      radial-gradient(circle 2px at 82% 50%, rgba(255,255,255,0.7), transparent 3px);
+    // Halo glow
+    &::before {
+      content: ''; position: absolute;
+      left: 50%; top: 45%; transform: translate(-50%, -50%);
+      width: 45%; height: 55%;
+      background: radial-gradient(circle, rgba(255,215,0,0.18) 0%, transparent 65%);
+    }
+  }
+}
+
+// ── 10 SALON — Rose gold glamour ─────────────────────────────
+.ft-post--salon {
+  .ft-post__vis-bg {
+    background: linear-gradient(155deg, #10050a 0%, #200c14 55%, #10050a 100%);
+  }
+  .ft-post__vis-subject {
+    // Mirror silhouette
+    &::before {
+      content: ''; position: absolute;
+      left: 50%; top: 5%; transform: translateX(-50%);
+      width: 45%; height: 80%;
+      border: 2px solid rgba(255,140,160,0.25);
+      border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
+      background: radial-gradient(ellipse 80% 85% at 50% 50%, rgba(20,8,14,0.6) 0%, rgba(10,3,7,0.8) 70%);
+      box-shadow: 0 0 30px rgba(255,140,160,0.1), inset 0 0 20px rgba(255,140,160,0.05);
+    }
+    // Scissors
+    &::after {
+      content: ''; position: absolute;
+      right: 10%; bottom: 15%; width: 18%; height: 35%;
+      background: linear-gradient(135deg, rgba(255,140,160,0.3) 0%, rgba(200,100,130,0.15) 100%);
+      clip-path: polygon(45% 0%, 55% 0%, 60% 50%, 100% 60%, 100% 70%, 55% 55%, 50% 100%, 45% 100%, 40% 55%, 0% 70%, 0% 60%, 40% 50%);
+    }
+  }
+  .ft-post__vis-light {
+    background:
+      radial-gradient(ellipse 60% 70% at 50% 30%, rgba(255,140,160,0.2) 0%, transparent 65%),
+      radial-gradient(ellipse 80% 40% at 50% 95%, rgba(200,100,130,0.22) 0%, transparent 70%);
+  }
+}
+
+// ── 11 EDUCATION — Deep blue + knowledge light ───────────────
+.ft-post--education {
+  .ft-post__vis-bg {
+    background:
+      linear-gradient(rgba(30,100,200,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,100,200,0.06) 1px, transparent 1px),
+      linear-gradient(150deg, #020a14 0%, #04101e 55%, #020a14 100%);
+    background-size: 28px 28px, 28px 28px, 100% 100%;
+  }
+  .ft-post__vis-subject {
+    // Book open
+    &::before {
+      content: ''; position: absolute;
+      left: 20%; right: 20%; bottom: 18%; height: 40%;
+      background: linear-gradient(to right,
+        rgba(30,100,200,0.25) 0%, rgba(30,100,200,0.35) 48%,
+        rgba(20,70,160,0.35) 52%, rgba(20,70,160,0.25) 100%);
+      clip-path: polygon(0% 100%, 3% 0%, 48% 8%, 52% 8%, 97% 0%, 100% 100%);
+      box-shadow: 0 0 25px rgba(30,100,220,0.2);
+    }
+    // Light rays from book
+    &::after {
+      content: ''; position: absolute;
+      left: 50%; bottom: 55%; transform: translateX(-50%);
+      width: 60%; height: 45%;
+      background: linear-gradient(to top, rgba(30,100,220,0.2) 0%, rgba(30,100,220,0.05) 60%, transparent 100%);
+      clip-path: polygon(20% 100%, 80% 100%, 100% 0%, 0% 0%);
+    }
+  }
+  .ft-post__vis-light {
+    background: radial-gradient(ellipse 55% 50% at 50% 55%, rgba(30,100,220,0.18) 0%, transparent 65%);
+  }
+}
+
+// ── 12 HEALTHCARE — Clean clinical with cross ────────────────
+.ft-post--healthcare {
+  .ft-post__vis-bg {
+    background: linear-gradient(150deg, #020c08 0%, #041408 55%, #020c08 100%);
+  }
+  .ft-post__vis-subject {
+    // Medical cross
+    &::before {
+      content: ''; position: absolute;
+      left: 50%; top: 18%; transform: translateX(-50%);
+      width: 30%; height: 55%;
+      background: linear-gradient(135deg, rgba(0,220,150,0.35), rgba(0,180,120,0.25));
+      clip-path: polygon(35% 0%, 65% 0%, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0% 65%, 0% 35%, 35% 35%);
+      box-shadow: 0 0 25px rgba(0,220,150,0.2);
+    }
+    // Heartbeat line
+    &::after {
+      content: ''; position: absolute;
+      left: 5%; right: 5%; bottom: 15%; height: 2px;
+      background: linear-gradient(to right,
+        transparent 0%, rgba(0,220,150,0.4) 10%,
+        rgba(0,220,150,0.8) 30%, rgba(0,220,150,0.8) 35%,
+        rgba(0,220,150,0.4) 50%, rgba(0,220,150,0.8) 65%,
+        rgba(0,220,150,0.8) 70%, rgba(0,220,150,0.4) 85%,
+        transparent 100%);
+    }
+  }
+  .ft-post__vis-light {
+    background:
+      radial-gradient(ellipse 60% 65% at 50% 40%, rgba(0,220,150,0.12) 0%, transparent 65%),
+      radial-gradient(ellipse 80% 25% at 50% 100%, rgba(0,180,120,0.15) 0%, transparent 70%);
+  }
+}
+
+// ── 13 LOCAL BUSINESS — Warm city skyline ────────────────────
+.ft-post--local {
+  .ft-post__vis-bg {
+    background: linear-gradient(160deg, #0c0500 0%, #201000 55%, #0c0500 100%);
+  }
+  .ft-post__vis-subject {
+    // City skyline
+    &::before {
+      content: ''; position: absolute;
+      left: 0; right: 0; bottom: 0; height: 70%;
+      background: linear-gradient(to bottom, transparent, rgba(8,4,0,0.94) 75%);
       clip-path: polygon(
-        0% 100%, 0% 52%, 5% 52%, 5% 36%, 10% 36%, 10% 50%,
-        15% 50%, 15% 26%, 20% 26%, 20% 46%, 25% 46%, 25% 16%,
-        30% 16%, 30% 46%, 35% 46%, 35% 31%, 40% 31%, 40% 50%,
-        45% 50%, 45% 20%, 50% 20%, 50% 50%, 55% 50%, 55% 33%,
-        60% 33%, 60% 50%, 65% 50%, 65% 24%, 70% 24%, 70% 46%,
-        75% 46%, 75% 38%, 80% 38%, 80% 53%, 85% 53%, 85% 40%,
-        90% 40%, 90% 53%, 95% 53%, 95% 58%, 100% 58%, 100% 100%
+        0% 100%, 0% 50%, 5% 50%, 5% 36%, 10% 36%, 10% 50%,
+        14% 50%, 14% 26%, 18% 26%, 18% 46%, 22% 46%, 22% 16%,
+        26% 16%, 26% 46%, 30% 46%, 30% 31%, 34% 31%, 34% 50%,
+        38% 50%, 38% 20%, 42% 20%, 42% 50%, 46% 50%, 46% 33%,
+        50% 33%, 50% 12%, 54% 12%, 54% 50%, 58% 50%, 58% 27%,
+        62% 27%, 62% 50%, 66% 50%, 66% 22%, 70% 22%, 70% 44%,
+        74% 44%, 74% 36%, 78% 36%, 78% 52%, 82% 52%, 82% 38%,
+        86% 38%, 86% 52%, 90% 52%, 90% 58%, 95% 58%, 95% 62%,
+        100% 62%, 100% 100%
       );
     }
-    &::after {
-      content: ''; position: absolute; left: 0; right: 0; bottom: 68%; height: 22%;
-      background: linear-gradient(to bottom, transparent, rgba(255,138,80,0.07));
-    }
   }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 65% 25% at 50% 82%, rgba(255,138,80,0.14) 0%, transparent 70%); }
+  .ft-post__vis-light {
+    background:
+      radial-gradient(ellipse 65% 25% at 50% 96%, rgba(255,138,80,0.2) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 55% at 50% 0%, rgba(255,100,30,0.08) 0%, transparent 65%);
+  }
 }
 
-// 12 NON-PROFIT
-.ft-post-card--nonprofit {
-  background: #010802;
-  .ftpc__vis-bg { background: linear-gradient(145deg, #030e04 0%, #061608 55%, #010802 100%); }
-  .ftpc__vis-shape {
-    &::before {
-      content: ''; position: absolute;
-      left: 50%; top: 6%; transform: translateX(-50%);
-      width: 62%; height: 82%;
-      background: radial-gradient(ellipse 70% 85% at 50% 35%, rgba(0,80,20,0.22) 0%, transparent 70%);
-    }
-    &::after {
-      content: ''; position: absolute; left: 28%; right: 28%; top: 8%; height: 62%;
-      background: radial-gradient(ellipse 70% 78% at 50% 28%, rgba(105,240,174,0.13) 0%, transparent 70%);
-    }
+// ── 14 COMMERCIAL — Data-driven enterprise ───────────────────
+.ft-post--commercial {
+  .ft-post__vis-bg {
+    background: linear-gradient(150deg, #03060e 0%, #080f1a 55%, #03060e 100%);
   }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 52% 42% at 50% 38%, rgba(105,240,174,0.08) 0%, transparent 70%); }
-}
-
-// 13 COMMERCIAL
-.ft-post-card--commercial {
-  background: #03060e;
-  .ftpc__vis-bg { background: linear-gradient(145deg, #050a16 0%, #0a1422 55%, #03060e 100%); }
-  .ftpc__vis-shape {
+  .ft-post__vis-subject {
+    // Bar chart bars
     &::before {
       content: ''; position: absolute;
-      left: 10%; right: 10%; bottom: 8%; height: 60%;
+      left: 8%; right: 8%; bottom: 10%; height: 65%;
       background:
-        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 0%   bottom / 13% 76%,
-        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 18%  bottom / 13% 50%,
-        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 36%  bottom / 13% 92%,
-        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 54%  bottom / 13% 62%,
-        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 72%  bottom / 13% 80%,
-        linear-gradient(to top, rgba(0,188,212,0.55) 0%, rgba(0,188,212,0.2) 100%) no-repeat 90%  bottom / 13% 38%;
+        linear-gradient(to top, rgba(0,188,212,0.7) 0%, rgba(0,188,212,0.3) 100%) no-repeat 0%   bottom / 11% 72%,
+        linear-gradient(to top, rgba(0,188,212,0.7) 0%, rgba(0,188,212,0.3) 100%) no-repeat 15%  bottom / 11% 48%,
+        linear-gradient(to top, rgba(0,188,212,0.7) 0%, rgba(0,188,212,0.3) 100%) no-repeat 30%  bottom / 11% 90%,
+        linear-gradient(to top, rgba(0,188,212,0.7) 0%, rgba(0,188,212,0.3) 100%) no-repeat 45%  bottom / 11% 62%,
+        linear-gradient(to top, rgba(0,188,212,0.7) 0%, rgba(0,188,212,0.3) 100%) no-repeat 60%  bottom / 11% 80%,
+        linear-gradient(to top, rgba(0,188,212,0.7) 0%, rgba(0,188,212,0.3) 100%) no-repeat 75%  bottom / 11% 55%,
+        linear-gradient(to top, rgba(0,188,212,0.7) 0%, rgba(0,188,212,0.3) 100%) no-repeat 90%  bottom / 11% 38%;
     }
+    // Trend line
     &::after {
-      content: ''; position: absolute; left: 0; right: 0; bottom: 8%; height: 1px;
-      background: linear-gradient(to right, transparent, rgba(0,188,212,0.38) 18%, rgba(0,188,212,0.38) 82%, transparent);
+      content: ''; position: absolute;
+      left: 8%; right: 8%; bottom: 10%; height: 1.5px;
+      background: linear-gradient(to right, transparent, rgba(0,188,212,0.5) 12%, rgba(0,188,212,0.5) 88%, transparent);
     }
   }
-  .ftpc__vis-glow { background: radial-gradient(ellipse 58% 38% at 50% 58%, rgba(0,188,212,0.1) 0%, transparent 70%); }
+  .ft-post__vis-light {
+    background:
+      radial-gradient(ellipse 55% 35% at 72% 35%, rgba(0,188,212,0.18) 0%, transparent 65%);
+    // Data points
+    &::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(circle 3px at 26% 30%, rgba(0,188,212,0.8), transparent),
+        radial-gradient(circle 3px at 41% 14%, rgba(0,188,212,0.8), transparent),
+        radial-gradient(circle 3px at 56% 22%, rgba(0,188,212,0.8), transparent),
+        radial-gradient(circle 3px at 71% 18%, rgba(0,188,212,0.7), transparent),
+        radial-gradient(circle 3px at 86% 25%, rgba(0,188,212,0.8), transparent);
+    }
+  }
 }
 
-// ══════════════════════════════════════════════════════════════════
-// POST COUNTER (above canvas)
-// ══════════════════════════════════════════════════════════════════
-.ft-post-counter {
+// ═══════════════════════════════════════════════════════════════
+// CW / CCW SPIN INDICATOR
+// ═══════════════════════════════════════════════════════════════
+.ft-spin-hint {
   position: absolute;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
+  right: clamp(1.5rem, 4vw, 4rem);
+  bottom: clamp(3.5rem, 9vh, 6rem);
   z-index: 15;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  pointer-events: none;
+  display: flex; flex-direction: column; gap: 0.65rem;
   opacity: 0;
-  transition: opacity 0.6s ease;
-  white-space: nowrap;
-
-  &--visible { opacity: 1; }
+  transform: translateY(12px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  pointer-events: none;
+  &--visible { opacity: 1; transform: translateY(0); }
 }
 
-.ft-pc__row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+.ft-spin-hint__row {
+  display: flex; align-items: center; gap: 0.65rem;
+  &--cw  .ft-spin-hint__icon { color: var(--color-accent, #b8763e); }
+  &--ccw .ft-spin-hint__icon { color: rgba(255,255,255,0.35); }
 }
 
-.ft-pc__num {
-  font-family: var(--font-display, serif);
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-  font-weight: 300;
-  color: rgba(255,255,255,0.5);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+.ft-spin-hint__icon {
+  width: 34px; height: 34px; flex-shrink: 0;
+  svg { width: 100%; height: 100%; }
+  .ft-spin-hint__row--cw & svg { animation: spin-cw 2s linear infinite; }
+  .ft-spin-hint__row--ccw & svg { animation: spin-ccw 2s linear infinite; animation-play-state: paused; }
 }
+@keyframes spin-cw  { to { transform: rotate(360deg);  } }
+@keyframes spin-ccw { to { transform: rotate(-360deg); } }
 
-.ft-pc__tag {
-  font-family: var(--font-mono, monospace);
-  font-size: clamp(8px, 1vw, 10px);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.3);
-}
+.ft-spin-hint__label { display: flex; flex-direction: column; gap: 1px; }
+.ft-spin-hint__action { font-family: var(--font-mono, monospace); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+.ft-spin-hint__dir    { font-family: var(--font-mono, monospace); font-size: 10.5px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase; color: rgba(255,255,255,0.65); }
 
-// Thin progress bar showing how far through the 13 posts
-.ft-pc__track {
-  width: 120px;
-  height: 1px;
-  background: rgba(255,255,255,0.1);
-  border-radius: 1px;
-  overflow: hidden;
-}
-
-.ft-pc__bar-fill {
-  height: 100%;
-  background: var(--color-accent, #b8763e);
-  border-radius: 1px;
-  width: 0%;
-  transition: width 0.3s ease;
-}
-
-// ══════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
 // RESPONSIVE
-// ══════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
 @media (max-width: 768px) {
-  .ft-post-card {
-    grid-template-columns: 1fr;
-    grid-template-rows: 45% 55%;
-  }
-  .ftpc__copy {
-    grid-row: 2;
-    padding: 1.25rem 1.5rem 5rem;
-    justify-content: flex-start;
-  }
-  .ftpc__visual {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .ftpc__headline { font-size: clamp(1.75rem, 8vw, 2.8rem); }
-  .ftpc__body { display: none; }
+  .ft-card-section { right: 30%; bottom: 3rem; }
+  .ft-post { width: 220px; height: 290px; }
+  .ft-card-wrap { height: 294px; }
+  .ft-post__visual { height: 148px; }
+  .ft-post__imgtext { font-size: 14px; }
+  .ft-spin-hint { right: 0.75rem; bottom: 2.5rem; }
   .film-transition__spacer { height: 600vh; }
+}
+
+@media (max-width: 480px) {
+  .ft-card-section { right: 28%; }
+  .ft-post { width: 185px; height: 245px; }
+  .ft-card-wrap { height: 249px; }
+  .ft-post__visual { height: 124px; }
+  .ft-post__imgtext { font-size: 12px; }
+  .ft-post__body { padding: 7px 10px 6px; }
 }

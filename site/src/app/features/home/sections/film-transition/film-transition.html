@@ -1,71 +1,118 @@
 <div class="film-transition" #section>
   <div class="film-transition__sticky">
 
-    <!-- ══ LAYER 1 (z-index 2): Full-screen post cards behind the reel ══ -->
-    <div class="ft-post-stage" #postStage>
-      @for (post of filmPosts; track post.id) {
-        <div class="ft-post-card" [class]="'ft-post-card--' + post.id">
-
-          <!-- Left column: copy -->
-          <div class="ftpc__copy">
-            <!-- Frame number — subtle -->
-            <span class="ftpc__frame-tag">{{ post.frame }} / 13</span>
-
-            <!-- ★ Bold industry badge — the key highlight ★ -->
-            <div class="ftpc__industry-badge" [style.background]="post.accent">
-              {{ post.industry }}
-            </div>
-
-            <p class="ftpc__brand">{{ post.brand }}</p>
-            <h2 class="ftpc__headline" [style.color]="post.accent">{{ post.headline }}</h2>
-            <p class="ftpc__body">{{ post.body }}</p>
-            <ul class="ftpc__features">
-              @for (f of post.features; track f) {
-                <li>
-                  <span class="ftpc__check" [style.color]="post.accent">✓</span>
-                  {{ f }}
-                </li>
-              }
-            </ul>
-            <div class="ftpc__cta" [style.border-color]="post.accent" [style.color]="post.accent">
-              {{ post.cta }}
-            </div>
-            <div class="ftpc__stats">
-              @for (s of post.stats; track s) { <span>{{ s }}</span> }
-            </div>
-          </div>
-
-          <!-- Right column: visual (CSS-only industry art) -->
-          <div class="ftpc__visual">
-            <div class="ftpc__vis-bg"></div>
-            <div class="ftpc__vis-shape"></div>
-            <div class="ftpc__vis-glow"></div>
-            <!-- Large industry watermark behind visual art -->
-            <div class="ftpc__vis-watermark" [style.color]="post.accent">
-              {{ post.industry }}
-            </div>
-          </div>
-
-          <!-- Watermark -->
-          <div class="ftpc__mark">FOURWARD CREATIVE</div>
-
-        </div>
-      }
+    <!-- Section header -->
+    <div class="ft-header">
+      <span class="ft-header__eyebrow">HOW IT WORKS</span>
+      <h2 class="ft-header__title">Scroll. Discover. Get Inspired.</h2>
+      <p class="ft-header__sub">14 industries. One reel. Infinite stories.</p>
     </div>
 
-    <!-- ══ LAYER 2 (z-index 10): Transparent 3D canvas — reel floats in front ══ -->
+    <!-- 3D Canvas — reel renders here (alpha transparent) -->
     <canvas #canvas class="film-transition__canvas"></canvas>
 
-    <!-- ══ LAYER 3 (z-index 15): Post progress counter ══ -->
-    <div class="ft-post-counter" #postCounter>
-      <div class="ft-pc__row">
-        <span class="ft-pc__num">01</span>
-        <span class="ft-pc__tag">Fitness Studio</span>
-      </div>
-      <div class="ft-pc__track">
-        <div class="ft-pc__bar-fill"></div>
+    <!-- Horizontal post card strip -->
+    <div class="ft-card-section" #cardSection>
+      <div class="ft-card-wrap">
+        <div class="ft-card-track" #cardTrack>
+
+          @for (p of postCards; track p.id) {
+            <div class="ft-post" [class]="'ft-post--' + p.id">
+
+              <!-- Post header (Instagram-style) -->
+              <div class="ft-post__header">
+                <div class="ft-post__avatar" [style.background]="p.accent + '33'">
+                  <span class="ft-post__avatar-letter" [style.color]="p.accent">
+                    {{ p.username[1].toUpperCase() }}
+                  </span>
+                </div>
+                <div class="ft-post__handle-wrap">
+                  <span class="ft-post__handle">{{ p.username }}</span>
+                  <span class="ft-post__time">Just now</span>
+                </div>
+                <span class="ft-post__follow" [style.color]="p.accent">Follow</span>
+              </div>
+
+              <!-- Visual area — CSS photography + decorative elements -->
+              <div class="ft-post__visual">
+                <div class="ft-post__vis-bg"></div>
+                <div class="ft-post__vis-subject"></div>
+                <div class="ft-post__vis-light"></div>
+                <!-- Badge on image -->
+                <span class="ft-post__badge" [style.background]="p.accent">{{ p.badge }}</span>
+                <!-- Large headline on image -->
+                <div class="ft-post__imgtext" [style.color]="p.accent">
+                  {{ p.headline }}
+                </div>
+              </div>
+
+              <!-- Post body -->
+              <div class="ft-post__body">
+                <span class="ft-post__tag" [style.color]="p.accent">{{ p.tag }}</span>
+                <p class="ft-post__caption">{{ p.caption }}</p>
+                <div class="ft-post__cta-row">
+                  <span class="ft-post__cta" [style.border-color]="p.accent" [style.color]="p.accent">
+                    {{ p.cta }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Engagement row -->
+              <div class="ft-post__engagement">
+                <span class="ft-post__likes">
+                  <svg width="13" height="12" viewBox="0 0 13 12"><path d="M6.5 10.5S1 7 1 3.5A2.5 2.5 0 016.5 2a2.5 2.5 0 015.5 1.5C12 7 6.5 10.5 6.5 10.5z" fill="currentColor"/></svg>
+                  {{ p.likes }}
+                </span>
+                <span class="ft-post__brand">FOURWARD</span>
+              </div>
+
+            </div>
+          }
+
+          <!-- Duplicate loop for seamless infinite scroll -->
+          @for (p of postCards; track 'b' + p.id) {
+            <div class="ft-post" [class]="'ft-post--' + p.id" aria-hidden="true">
+              <div class="ft-post__header">
+                <div class="ft-post__avatar" [style.background]="p.accent + '33'">
+                  <span class="ft-post__avatar-letter" [style.color]="p.accent">
+                    {{ p.username[1].toUpperCase() }}
+                  </span>
+                </div>
+                <div class="ft-post__handle-wrap">
+                  <span class="ft-post__handle">{{ p.username }}</span>
+                  <span class="ft-post__time">Just now</span>
+                </div>
+                <span class="ft-post__follow" [style.color]="p.accent">Follow</span>
+              </div>
+              <div class="ft-post__visual">
+                <div class="ft-post__vis-bg"></div>
+                <div class="ft-post__vis-subject"></div>
+                <div class="ft-post__vis-light"></div>
+                <span class="ft-post__badge" [style.background]="p.accent">{{ p.badge }}</span>
+                <div class="ft-post__imgtext" [style.color]="p.accent">{{ p.headline }}</div>
+              </div>
+              <div class="ft-post__body">
+                <span class="ft-post__tag" [style.color]="p.accent">{{ p.tag }}</span>
+                <p class="ft-post__caption">{{ p.caption }}</p>
+                <div class="ft-post__cta-row">
+                  <span class="ft-post__cta" [style.border-color]="p.accent" [style.color]="p.accent">{{ p.cta }}</span>
+                </div>
+              </div>
+              <div class="ft-post__engagement">
+                <span class="ft-post__likes">
+                  <svg width="13" height="12" viewBox="0 0 13 12"><path d="M6.5 10.5S1 7 1 3.5A2.5 2.5 0 016.5 2a2.5 2.5 0 015.5 1.5C12 7 6.5 10.5 6.5 10.5z" fill="currentColor"/></svg>
+                  {{ p.likes }}
+                </span>
+                <span class="ft-post__brand">FOURWARD</span>
+              </div>
+            </div>
+          }
+
+        </div>
       </div>
     </div>
+
+    <!-- Spin hint removed per user request -->
 
     <!-- Top label -->
     <div class="film-transition__label">
@@ -73,14 +120,12 @@
       <span class="film-transition__label-text">FOURWARD — IN PRODUCTION</span>
     </div>
 
-    <!-- Scroll cue (visible before posts) -->
+    <!-- Scroll cue -->
     <div class="film-transition__cue">
       <div class="film-transition__cue-line"></div>
-      <span class="film-transition__cue-text">Scroll to reveal</span>
+      <span class="film-transition__cue-text">Scroll to explore</span>
     </div>
 
   </div>
-
-  <!-- Long spacer: time for 13 posts -->
   <div class="film-transition__spacer"></div>
 </div>

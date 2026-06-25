@@ -10,172 +10,134 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// ── Helpers ──────────────────────────────────────────────────────
 const ss = (e0: number, e1: number, x: number): number => {
   const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
 };
 const L = THREE.MathUtils.lerp;
 
+// ── Reel constants ────────────────────────────────────────────────
 const R     = 2.6;
 const HUB_R = 0.38;
 const WIN_R = 0.64;
 const WIN_D = 1.52;
 const F_T   = 0.10;
 const F_GAP = 0.44;
+const SCALE = 0.58;
 
-// Scroll phase constants (0–1)
-const FALL_END  = 0.14;   // Reel finishes falling & settling
-const POST_START = 0.18;  // First post appears
-const POST_END   = 0.88;  // Last post exits
-const FLASH_END  = 1.0;
+// ── Scroll phase breakpoints ──────────────────────────────────────
+const PH2 = 0.14;   // reel settles
+const PH3 = 0.25;   // orbit cards phase 1 + rotation begins
+const PH4 = 0.40;   // orbit cards phase 2
+const PH5 = 0.58;   // all 14 cards + orbit
+const PH6 = 0.72;   // reel slows
+const PH7 = 0.82;   // reel stops
+const PH8 = 0.92;   // flash begins
 
-// Post data
-export interface FilmPost {
+// ── Post card data (horizontal scrolling strip) ───────────────────
+export interface PostCard {
   id: string;
-  frame: string;
-  industry: string;
-  tag: string;
-  brand: string;
-  headline: string;
-  body: string;
-  features: string[];
-  cta: string;
-  accent: string;
-  stats: string[];
+  tag: string;         // category tag
+  username: string;    // mock handle
+  badge: string;       // offer badge on image
+  headline: string;    // main text on image
+  caption: string;     // post caption
+  cta: string;         // call to action
+  likes: string;
+  accent: string;      // hex accent color
 }
 
-export const FILM_POSTS: FilmPost[] = [
+export const POST_CARDS: PostCard[] = [
   {
-    id: 'fitness', frame: '01', industry: 'Fitness Studio', tag: 'HEALTH & FITNESS',
-    brand: 'BEASTMODE STUDIO',
-    headline: 'NO EXCUSES.\nJUST\nRESULTS.',
-    body: 'The discipline you build here follows you everywhere.',
-    features: ['Personal Training', '45-Day Program', 'Nutrition Plan'],
-    cta: "DM 'BEAST' FOR FREE TRIAL",
-    accent: '#FFB800',
-    stats: ['500+ Members', '4.9★ Rating', 'Free First Session'],
+    id:'fitness',     tag:'FITNESS & HEALTH', username:'@apextraining',
+    badge:'FREE TRIAL',       headline:'45-DAY\nTRANSFORMATION',
+    caption:'Push your limits. Build your legacy.',
+    cta:'Join Now →', likes:'4.2K', accent:'#FFB800',
   },
   {
-    id: 'carwash', frame: '02', industry: 'Auto Detailing', tag: 'AUTO CARE',
-    brand: 'AUTOCURA CAR CARE',
-    headline: 'DO MORE\nWITH\nYOUR CAR.',
-    body: 'Premium detailing that makes your car turn heads.',
-    features: ['Ceramic Coating', 'Interior Spa', 'Engine Wash'],
-    cta: 'BOOK NOW — LIMITED SLOTS',
-    accent: '#00C3FF',
-    stats: ['1000+ Cars Detailed', 'Doorstep Service', '100% Satisfaction'],
+    id:'cafe',        tag:'CAFÉ & BREW',      username:'@brewandstory',
+    badge:'NEW BLEND',        headline:'ARTISAN\nMORNING\nRITUAL',
+    caption:'Single origin. Double the joy.',
+    cta:'Order Online →', likes:'3.1K', accent:'#E8B87A',
   },
   {
-    id: 'beauty', frame: '03', industry: 'Beauty Salon', tag: 'BEAUTY & GLOW',
-    brand: 'LUMIERE BEAUTY',
-    headline: 'YOUR GLOW\nERA\nSTARTS NOW.',
-    body: "Expert artists. Premium products.\nResults you'll love.",
-    features: ['Skin Treatments', 'Hair Styling', 'Bridal Packages'],
-    cta: 'BOOK A SESSION TODAY',
-    accent: '#FF6B9D',
-    stats: ['2000+ Happy Clients', 'Certified Artists', 'Premium Products'],
+    id:'restaurant',  tag:'FINE DINING',      username:'@grandtableofficial',
+    badge:"CHEF'S TABLE",     headline:'AN EXPERIENCE\nBEYOND\nTASTE',
+    caption:'Reserve your table. Create the memory.',
+    cta:'Book a Table →', likes:'5.8K', accent:'#FF6B35',
   },
   {
-    id: 'restaurant', frame: '04', industry: 'Restaurant', tag: 'FOOD & DINING',
-    brand: 'THE GRAND TABLE',
-    headline: 'TASTE THE\nDIFFERENCE\nEVERY BITE.',
-    body: 'Crafted for those who refuse to settle for ordinary.',
-    features: ['Live Music Fridays', "Chef's Table", 'Private Events'],
-    cta: 'RESERVE YOUR TABLE NOW',
-    accent: '#FF6B35',
-    stats: ['Est. 2018', '50-Seat Dining', 'Open 7 Days'],
+    id:'realestate',  tag:'REAL ESTATE',      username:'@prestigerealty',
+    badge:'NEW LAUNCH',       headline:'YOUR DREAM\nHOME\nAWAITS',
+    caption:'Premium living. Priceless moments.',
+    cta:'Schedule Visit →', likes:'2.9K', accent:'#C9A84C',
   },
   {
-    id: 'realestate', frame: '05', industry: 'Real Estate', tag: 'REAL ESTATE',
-    brand: 'PRESTIGE REALTY',
-    headline: 'YOUR DREAM\nHOME\nAWAITS.',
-    body: 'Premium properties. Exclusive locations.',
-    features: ['Luxury Villas', 'Commercial Spaces', 'Investment Plots'],
-    cta: 'SCHEDULE A SITE VISIT',
-    accent: '#C9A84C',
-    stats: ['500+ Properties', 'Prime Locations', 'EMI Starting Low'],
+    id:'carwash',     tag:'AUTO CARE',        username:'@autocura',
+    badge:'30% OFF TODAY',    headline:'SHOWROOM\nFINISH\nGUARANTEED',
+    caption:'Your car deserves the best.',
+    cta:'Book Now →', likes:'1.8K', accent:'#00C3FF',
   },
   {
-    id: 'cafe', frame: '06', industry: 'Cafe & Coffee', tag: 'CAFE & BREW',
-    brand: 'BREW & STORY',
-    headline: 'MORNINGS\nMADE\nBETTER.',
-    body: 'Single-origin beans. Handcrafted with love.',
-    features: ['Specialty Brews', 'All-Day Breakfast', 'Work-Friendly'],
-    cta: 'FIND US NEAR YOU',
-    accent: '#E8B87A',
-    stats: ['Open 7AM–10PM', '15+ Brew Options', 'Free WiFi'],
+    id:'fashion',     tag:'FASHION & STYLE',  username:'@museatelier',
+    badge:'NEW DROP',         headline:'WEAR YOUR\nSTORY\nLOUDLY',
+    caption:'SS25 Collection — Limited Edition.',
+    cta:'Shop Now →', likes:'7.4K', accent:'#E040FB',
   },
   {
-    id: 'fashion', frame: '07', industry: 'Fashion Store', tag: 'FASHION & STYLE',
-    brand: 'MUSE ATELIER',
-    headline: 'WEAR YOUR\nSTORY\nLOUDLY.',
-    body: 'Curated collections. Timeless pieces.',
-    features: ['New Arrivals Weekly', 'Personal Styling', 'Loyalty Rewards'],
-    cta: 'SHOP THE NEW COLLECTION',
-    accent: '#E040FB',
-    stats: ['500+ Styles', 'Free Delivery', 'Easy Returns'],
+    id:'interior',    tag:'INTERIOR DESIGN',  username:'@vogueinteriors',
+    badge:'FREE CONSULT',     headline:'SPACES THAT\nBREATHE\nLUXURY',
+    caption:'From vision to extraordinary spaces.',
+    cta:'Get a Quote →', likes:'3.6K', accent:'#D4AA40',
   },
   {
-    id: 'interior', frame: '08', industry: 'Interior Design', tag: 'INTERIOR DESIGN',
-    brand: 'VOGUE INTERIORS',
-    headline: 'SPACES\nTHAT INSPIRE\nLIVING.',
-    body: 'From concept to reality. We build environments that feel like home.',
-    features: ['3D Visualization', 'Full Renovation', 'Budget Plans'],
-    cta: 'GET A FREE DESIGN QUOTE',
-    accent: '#D4AA40',
-    stats: ['300+ Projects', '5★ Average', 'Pan-City Service'],
+    id:'textile',     tag:'TEXTILE & FABRIC', username:'@weftandwarp',
+    badge:'COLLECTION',       headline:'WOVEN WITH\nHERITAGE\n& CRAFT',
+    caption:'Premium fabrics for premium brands.',
+    cta:'View Catalog →', likes:'2.2K', accent:'#CE93D8',
   },
   {
-    id: 'textile', frame: '09', industry: 'Textile Brand', tag: 'TEXTILE & FABRIC',
-    brand: 'WEFT & WARP CO.',
-    headline: 'FABRIC OF\nEXCELLENCE.\nWORN DAILY.',
-    body: 'Premium quality weaves. Ethically sourced.',
-    features: ['100% Natural Fibers', 'Custom Orders', 'Bulk Pricing'],
-    cta: 'VIEW OUR CATALOG',
-    accent: '#CE93D8',
-    stats: ['Since 1998', '200+ Fabric Types', 'Export Quality'],
+    id:'jewellery',   tag:'FINE JEWELLERY',   username:'@aureliajewels',
+    badge:'EXCLUSIVE',        headline:'TIMELESS\nFINE\nJEWELLERY',
+    caption:'Crafted to outlast every trend.',
+    cta:'Explore →', likes:'6.1K', accent:'#FFD700',
   },
   {
-    id: 'startup', frame: '10', industry: 'Startup Launch', tag: 'TECH & STARTUP',
-    brand: 'NEXUS LAUNCH',
-    headline: 'BUILD.\nLAUNCH.\nSCALE.',
-    body: 'Your product deserves a campaign as ambitious as your vision.',
-    features: ['Brand Identity', 'Launch Campaign', 'Growth Marketing'],
-    cta: "LET'S BUILD TOGETHER",
-    accent: '#7C4DFF',
-    stats: ['50+ Startups', 'INR 10Cr+ Raised', 'Avg. 3X Growth'],
+    id:'salon',       tag:'BEAUTY & SALON',   username:'@lumierestudio',
+    badge:'BOOK NOW',         headline:'YOUR GLOW\nERA\nSTARTS HERE',
+    caption:'Expert hands. Transformative results.',
+    cta:'Book Session →', likes:'4.5K', accent:'#FF6B9D',
   },
   {
-    id: 'local', frame: '11', industry: 'Local Business', tag: 'LOCAL BRAND',
-    brand: 'NEIGHBOURHOOD CO.',
-    headline: 'ROOTED IN\nYOUR CITY.\nLOVED BY ALL.',
-    body: "Great brands don't have to be global to be great.",
-    features: ['Social Media Growth', 'Local SEO', 'Community Campaigns'],
-    cta: 'GROW YOUR LOCAL BRAND',
-    accent: '#FF8A50',
-    stats: ['100+ Local Brands', 'City-Wide Reach', 'Affordable Packages'],
+    id:'education',   tag:'EDUCATION',        username:'@horizonacademy',
+    badge:'ENROLL NOW',       headline:'LEARN.\nGROW.\nLEAD.',
+    caption:'Future-ready education for driven minds.',
+    cta:'Apply Today →', likes:'2.7K', accent:'#4DB6E6',
   },
   {
-    id: 'nonprofit', frame: '12', industry: 'Non-Profit / NGO', tag: 'SOCIAL IMPACT',
-    brand: 'RISE FOUNDATION',
-    headline: 'CHANGE\nSTARTS WITH\nA STORY.',
-    body: 'We help organisations tell stories that move people to act.',
-    features: ['Impact Campaigns', 'Donor Outreach', 'Event Coverage'],
-    cta: 'AMPLIFY YOUR CAUSE',
-    accent: '#69F0AE',
-    stats: ['40+ NGOs Served', '2M+ Reach', 'CSR Compliant'],
+    id:'healthcare',  tag:'HEALTHCARE',       username:'@vitalisclinic',
+    badge:'WELLNESS',         headline:'YOUR HEALTH.\nOUR\nPRIORITY.',
+    caption:'Expert care for a healthier tomorrow.',
+    cta:'Book Consult →', likes:'3.3K', accent:'#69F0AE',
   },
   {
-    id: 'commercial', frame: '13', industry: 'Commercial Brand', tag: 'B2B COMMERCIAL',
-    brand: 'APEX BRANDS',
-    headline: 'SCALE YOUR\nBRAND\nFURTHER.',
-    body: 'Enterprise-grade creative for brands ready to dominate.',
-    features: ['TVC Production', 'Campaign Strategy', 'ROI Analytics'],
-    cta: 'PARTNER WITH US',
-    accent: '#00BCD4',
-    stats: ['20+ Enterprise Clients', 'National Reach', 'Proven ROI'],
+    id:'local',       tag:'LOCAL BUSINESS',   username:'@neighbourhoodco',
+    badge:'SUPPORT LOCAL',    headline:'ROOTED IN\nYOUR\nCITY',
+    caption:'Local pride. Global quality.',
+    cta:'Discover More →', likes:'1.9K', accent:'#FF8A50',
+  },
+  {
+    id:'commercial',  tag:'COMMERCIAL',       username:'@apexbrands',
+    badge:'PARTNER',          headline:'SCALE YOUR\nBRAND\nFURTHER',
+    caption:'Enterprise creative that drives results.',
+    cta:"Let's Talk →", likes:'2.4K', accent:'#00BCD4',
   },
 ];
+
+// Keep alias for orbit ring (future use)
+export type OrbitCard = PostCard;
+export const ORBIT_CARDS = POST_CARDS;
 
 @Component({
   selector: 'app-film-transition',
@@ -184,58 +146,76 @@ export const FILM_POSTS: FilmPost[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('section')     sectionRef!:   ElementRef<HTMLElement>;
-  @ViewChild('canvas')      canvasRef!:    ElementRef<HTMLCanvasElement>;
-  @ViewChild('postStage')   stageRef?:     ElementRef<HTMLDivElement>;
-  @ViewChild('postCounter') counterRef?:   ElementRef<HTMLDivElement>;
+  @ViewChild('section')      sectionRef!:     ElementRef<HTMLElement>;
+  @ViewChild('canvas')       canvasRef!:      ElementRef<HTMLCanvasElement>;
+  @ViewChild('cardSection')  cardSectionRef?: ElementRef<HTMLDivElement>;
+  @ViewChild('cardTrack')    cardTrackRef?:   ElementRef<HTMLDivElement>;
+  @ViewChild('ftHeader')     headerRef?:      ElementRef<HTMLDivElement>;
 
   private zone  = inject(NgZone);
   private clock = new THREE.Clock();
   private rafId = 0;
 
-  private renderer!:   THREE.WebGLRenderer;
-  private scene!:      THREE.Scene;
-  private camera!:     THREE.PerspectiveCamera;
-  private reelGroup!:  THREE.Group;
-  private hubGlowMat!: THREE.MeshPhysicalMaterial;
-  private flashMat!:   THREE.MeshBasicMaterial;
+  // Three.js core
+  private renderer!:    THREE.WebGLRenderer;
+  private scene!:       THREE.Scene;
+  private camera!:      THREE.PerspectiveCamera;
+  private reelGroup!:   THREE.Group;
+  private hubGlowMat!:  THREE.MeshPhysicalMaterial;
+  private flashMat!:    THREE.MeshBasicMaterial;
 
+  // Floor & shadow
+  private contactShadow?: THREE.Mesh;
+  private ambientBlob?:   THREE.Mesh;
+
+  // Impact FX
+  private groundFx!:         THREE.Group;
+  private shockRingMat!:     THREE.MeshBasicMaterial;
+  private shockRing!:        THREE.Mesh;
+  private sparkPts!:         THREE.Points;
+  private sparkVels          = new Float32Array(0);
+  private impactActive       = false;
+  private impactTime         = 0;
+
+  // Camera targets
   private camPos  = new THREE.Vector3(0, 10, 2.5);
   private camLook = new THREE.Vector3(0, 0, 0);
   private camFOV  = 48;
 
-  private scrollP        = 0;
-  private spinSpeed      = 0;
-  private lastScrollP    = 0;
-  private scrollVel      = 0;
-  private activePost     = -1;
-  private postVisible    = false;
+  // Scroll state
+  private scrollP     = 0;
+  private lastScrollP = 0;
+  private spinSpeed   = 0;
 
-  // Wheel-driven CW / CCW rotation — physical momentum model
-  private wheelVelocity  = 0;   // current angular velocity (rad/frame)
-  private wheelTarget    = 0;   // desired velocity from input
-  private wheelBound     = this.onWheel.bind(this);
+  // Coin-spin physics
+  private coinAngle        = 0;   // current Y rotation (coin spin)
+  private coinSpinVel      = 0;   // angular velocity (rad/frame)
+  private wheelVelocity    = 0;
+  private wheelTarget      = 0;
+  private wheelBound       = this.onWheel.bind(this);
 
-  // Shock ring for impact FX
-  private groundFx!:        THREE.Group;
-  private shockRingMat!:    THREE.MeshBasicMaterial;
-  private shockRing!:       THREE.Mesh;
-  private sparkPts!:        THREE.Points;
-  private sparkVels         = new Float32Array(0);
-  private impactActive      = false;
-  private impactTime        = 0;
+  // Card strip (horizontal scroll)
+  private cardOffset = 0;
+  private readonly CARD_STEP = 364;  // 340px card + 24px gap
+  private readonly LOOP_W    = POST_CARDS.length * 364;
 
+  // Orbit / phase (kept for potential future use)
+  orbitPhase = 0;
+
+  // GSAP
   private st?: ScrollTrigger;
   private fallTL?: gsap.core.Timeline;
   private resizeBound = this.onResize.bind(this);
 
-  readonly filmPosts = FILM_POSTS;
+  readonly postCards  = POST_CARDS;
+  readonly orbitCards = ORBIT_CARDS;  // alias
 
   ngAfterViewInit(): void {
     this.zone.runOutsideAngular(() => {
       this.initRenderer();
       this.initEnvironment();
       this.buildReel();
+      this.buildFloor();
       this.buildGroundImpact();
       this.buildFlash();
       this.buildLights();
@@ -262,23 +242,21 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  // ── Renderer — alpha:true so reel floats over HTML posts ──────────
+  // ── Renderer (alpha:true — HTML orbit ring shows behind 3D reel) ─
   private initRenderer(): void {
     const w = window.innerWidth, h = window.innerHeight;
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvasRef.nativeElement,
-      antialias: false,
-      alpha: true,                // Transparent — posts show behind reel
+      antialias: false, alpha: true,
       powerPreference: 'high-performance',
     });
     this.renderer.setSize(w, h, false);
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-    this.renderer.setClearColor(0x000000, 0);   // Clear to fully transparent
+    this.renderer.setClearColor(0x000000, 0);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type    = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace   = THREE.SRGBColorSpace;
 
-    // No scene background — CSS dark background shows through transparent canvas
     this.scene  = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(this.camFOV, w / h, 0.01, 80);
     this.camera.position.copy(this.camPos);
@@ -292,36 +270,87 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
     pmrem.dispose();
   }
 
-  // ── Film Reel (symmetrical chrome, SMALLER than posts) ───────────
+  // ── Dark matte floor + contact shadow blobs ───────────────────────
+  private buildFloor(): void {
+    // No floor mesh — CSS background provides dark atmosphere,
+    // contact shadow blob below handles the grounding effect.
+
+    // Contact shadow — radial gradient canvas texture
+    const blob = this.makeShadowTexture('rgba(0,0,0,0.88)', 'rgba(0,0,0,0)');
+    this.contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(9, 6),
+      new THREE.MeshBasicMaterial({ map: blob, transparent: true, opacity: 0, depthWrite: false })
+    );
+    this.contactShadow.rotation.x  = -Math.PI / 2;
+    this.contactShadow.position.set(5.2, -(R * SCALE + 0.09), 0);
+    this.scene.add(this.contactShadow);
+
+    // Ambient glow blob (warm amber bounce from hub)
+    const glow = this.makeShadowTexture('rgba(184,118,62,0.55)', 'rgba(184,118,62,0)');
+    this.ambientBlob = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 9),
+      new THREE.MeshBasicMaterial({
+        map: glow, transparent: true, opacity: 0, depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    this.ambientBlob.rotation.x  = -Math.PI / 2;
+    this.ambientBlob.position.set(5.2, -(R * SCALE + 0.14), 0);
+    this.scene.add(this.ambientBlob);
+  }
+
+  private makeShadowTexture(inner: string, outer: string): THREE.CanvasTexture {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const ctx = c.getContext('2d')!;
+    const g   = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0,    inner);
+    g.addColorStop(0.45, inner.replace(/[\d.]+\)$/, '0.4)'));
+    g.addColorStop(1,    outer);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  }
+
+  // ── Film Reel (both flanges identical chrome) ─────────────────────
   private buildReel(): void {
     this.reelGroup = new THREE.Group();
     this.reelGroup.position.set(0, 10, 0);
     this.reelGroup.rotation.set(-(Math.PI / 2 - 0.20), 0.28, 0.18);
-    this.reelGroup.scale.setScalar(0.58);   // Compact — right-side accent
+    this.reelGroup.scale.setScalar(SCALE);
 
     const chromeMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe8e8e8, metalness: 0.94, roughness: 0.06,
-      clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.8,
+      color:              0xe8e8e8,
+      metalness:          0.94,
+      roughness:          0.06,
+      clearcoat:          1.0,
+      clearcoatRoughness: 0.04,
+      envMapIntensity:    1.6,
     });
     const filmCoreMat = new THREE.MeshStandardMaterial({
       color: 0x7a1c00, roughness: 0.78, metalness: 0.05,
     });
     this.hubGlowMat = new THREE.MeshPhysicalMaterial({
-      color: 0x9c4c1e, metalness: 0.55, roughness: 0.22,
-      clearcoat: 0.7, clearcoatRoughness: 0.08,
-      iridescence: 0.9, iridescenceIOR: 1.9,
-      emissive: new THREE.Color(0xb8763e), emissiveIntensity: 0.35,
-      envMapIntensity: 1.6,
+      color:              0x9c4c1e,
+      metalness:          0.55,
+      roughness:          0.22,
+      clearcoat:          0.7,
+      clearcoatRoughness: 0.08,
+      iridescence:        0.95,
+      iridescenceIOR:     2.0,
+      emissive:           new THREE.Color(0xb8763e),
+      emissiveIntensity:  0.4,
+      envMapIntensity:    1.8,
     });
     const slotMat = new THREE.MeshPhysicalMaterial({ color: 0x080604, metalness: 0.3, roughness: 0.8 });
+    const perfMat = new THREE.MeshStandardMaterial({ color: 0x060402, roughness: 0.9 });
 
+    // CSG build — identical front and back flange
     const evalr = new Evaluator();
     const buildFlange = (): THREE.Mesh => {
       let disc: Brush = new Brush(new THREE.CylinderGeometry(R, R, F_T, 128, 1), chromeMat);
       disc.rotation.x = Math.PI / 2; disc.updateMatrixWorld();
       for (let i = 0; i < 5; i++) {
         const angle = (i / 5) * Math.PI * 2 + Math.PI / 2;
-        const hole = new Brush(new THREE.CylinderGeometry(WIN_R, WIN_R, F_T + 0.07, 48, 1), chromeMat);
+        const hole  = new Brush(new THREE.CylinderGeometry(WIN_R, WIN_R, F_T + 0.07, 48, 1), chromeMat);
         hole.rotation.x = Math.PI / 2;
         hole.position.set(Math.cos(angle) * WIN_D, Math.sin(angle) * WIN_D, 0);
         hole.updateMatrixWorld();
@@ -337,23 +366,30 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
     const ff = buildFlange(); ff.position.z =  F_GAP / 2 + F_T / 2; ff.castShadow = true; this.reelGroup.add(ff);
     const bf = buildFlange(); bf.position.z = -(F_GAP / 2 + F_T / 2); bf.castShadow = true; this.reelGroup.add(bf);
 
+    // Film core (amber spool)
     const fc = new THREE.Mesh(new THREE.CylinderGeometry(HUB_R + 0.32, HUB_R + 0.32, F_GAP, 64, 1, false), filmCoreMat);
     fc.rotation.x = Math.PI / 2; fc.castShadow = true; this.reelGroup.add(fc);
 
-    const pm = new THREE.MeshStandardMaterial({ color: 0x060402, roughness: 0.9 });
+    // Edge perforations — both faces
     for (let i = 0; i < 20; i++) {
       const a = (i / 20) * Math.PI * 2;
-      const pf = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.12, 0.065), pm);
+      const pf = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.12, 0.065), perfMat);
       pf.position.set(Math.cos(a) * (R - 0.06), Math.sin(a) * (R - 0.06), F_GAP / 2 + 0.01);
       pf.rotation.z = a; this.reelGroup.add(pf);
       const pb = pf.clone(); pb.position.z = -(F_GAP / 2 + 0.01); this.reelGroup.add(pb);
     }
 
+    // Outer rim lip
     this.reelGroup.add(new THREE.Mesh(new THREE.TorusGeometry(R, 0.052, 24, 128), chromeMat));
 
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(HUB_R, HUB_R, F_GAP + F_T * 2 + 0.02, 48, 1, false), this.hubGlowMat);
+    // Hub
+    const hub = new THREE.Mesh(
+      new THREE.CylinderGeometry(HUB_R, HUB_R, F_GAP + F_T * 2 + 0.02, 48, 1, false),
+      this.hubGlowMat
+    );
     hub.rotation.x = Math.PI / 2; this.reelGroup.add(hub);
 
+    // Hub face slots — both sides
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2;
       const cx = Math.cos(a) * (HUB_R * 0.72), cy = Math.sin(a) * (HUB_R * 0.72);
@@ -362,22 +398,26 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
       const sb = sf.clone(); sb.position.z = -(F_GAP / 2 + F_T * 0.5); this.reelGroup.add(sb);
     }
 
-    const eb = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.84, R * 0.90, F_GAP * 0.8, 96, 1, true),
-      new THREE.MeshPhysicalMaterial({ color: 0xd0d0d0, metalness: 0.90, roughness: 0.08, clearcoat: 0.8, side: THREE.BackSide, envMapIntensity: 1.4 }));
+    // Chrome edge band (both sides chrome — no orange)
+    const eb = new THREE.Mesh(
+      new THREE.CylinderGeometry(R * 0.84, R * 0.90, F_GAP * 0.8, 96, 1, true),
+      new THREE.MeshPhysicalMaterial({ color: 0xd0d0d0, metalness: 0.90, roughness: 0.08, clearcoat: 0.9, side: THREE.BackSide, envMapIntensity: 1.5 })
+    );
     eb.rotation.x = Math.PI / 2; this.reelGroup.add(eb);
 
     this.reelGroup.traverse(o => { if (o instanceof THREE.Mesh) { o.castShadow = true; o.receiveShadow = true; } });
     this.scene.add(this.reelGroup);
   }
 
+  // ── Ground impact FX ──────────────────────────────────────────────
   private buildGroundImpact(): void {
     this.groundFx = new THREE.Group();
-    this.groundFx.position.y = -(R * 1.3 * 0.72 + 0.05);
+    this.groundFx.position.y = -(R * SCALE + 0.05);
     this.groundFx.visible = false;
     this.scene.add(this.groundFx);
 
     this.shockRingMat = new THREE.MeshBasicMaterial({ color: 0xe8943e, transparent: true, opacity: 0, side: THREE.DoubleSide });
-    this.shockRing = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.22, 64), this.shockRingMat);
+    this.shockRing    = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.22, 64), this.shockRingMat);
     this.shockRing.rotation.x = -Math.PI / 2;
     this.groundFx.add(this.shockRing);
 
@@ -386,7 +426,7 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
     for (let i = 0; i < N; i++) {
       pos[i*3] = pos[i*3+1] = pos[i*3+2] = 0;
       const a = Math.random() * Math.PI * 2, sp = 0.04 + Math.random() * 0.12;
-      this.sparkVels[i*3] = Math.cos(a)*sp; this.sparkVels[i*3+1] = 0.03+Math.random()*0.08; this.sparkVels[i*3+2] = Math.sin(a)*sp;
+      this.sparkVels[i*3] = Math.cos(a)*sp; this.sparkVels[i*3+1] = 0.03+Math.random()*0.09; this.sparkVels[i*3+2] = Math.sin(a)*sp;
     }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     this.sparkPts = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xf0a030, size: 0.06, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -400,117 +440,109 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
   }
 
   private buildLights(): void {
-    this.scene.add(new THREE.AmbientLight(0x1a1408, 0.8));
-    const key = new THREE.PointLight(0xffe8c0, 90, 28);
-    key.position.set(4, 6, 7); key.castShadow = true; key.shadow.mapSize.setScalar(1024);
+    this.scene.add(new THREE.AmbientLight(0x1a1408, 0.9));
+    const key = new THREE.PointLight(0xffe8c0, 95, 30);
+    key.position.set(4, 6, 7); key.castShadow = true; key.shadow.mapSize.setScalar(2048);
     this.scene.add(key);
-    const fill = new THREE.PointLight(0x1a2a50, 30, 22);
-    fill.position.set(-5, 0, 6); this.scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xfff6e8, 0.6);
-    rim.position.set(1, 9, -3); this.scene.add(rim);
-    const under = new THREE.PointLight(0x4a1800, 50, 15);
-    under.position.set(0, -5, 4); this.scene.add(under);
+    const fill = new THREE.PointLight(0x1a2a50, 32, 24); fill.position.set(-5, 0, 6); this.scene.add(fill);
+    const rim  = new THREE.DirectionalLight(0xfff6e8, 0.65); rim.position.set(1, 9, -3); this.scene.add(rim);
+    const under = new THREE.PointLight(0x4a1800, 55, 16); under.position.set(0, -5, 4); this.scene.add(under);
   }
 
-  // ── GSAP scroll ───────────────────────────────────────────────────
+  // ── GSAP ScrollTrigger ────────────────────────────────────────────
   private initScroll(): void {
     this.fallTL = gsap.timeline({ paused: true });
 
-    // Fall + settle
-    this.fallTL.to(this.reelGroup.position, { y: -0.3, z: 0.3, ease: 'power2.in', duration: 1 }, 0);
+    // Phase 1: reel falls
+    this.fallTL.to(this.reelGroup.position, { y: -(R * SCALE * 0.12), z: 0.3, ease: 'power2.in', duration: 1 }, 0);
     this.fallTL.to(this.reelGroup.rotation, { x: -(Math.PI / 2 - 0.1), y: 0, z: 0, ease: 'power1.in', duration: 1 }, 0);
-    this.fallTL.to(this.reelGroup.scale, { y: 0.85, duration: 0.06, ease: 'none' }, 1);
-    this.fallTL.to(this.reelGroup.scale, { y: 1, duration: 0.25, ease: 'elastic.out(1,0.5)' }, 1.06);
-    this.fallTL.to(this.reelGroup.rotation, { x: -0.35, z: 0.45, ease: 'elastic.out(0.9, 0.6)', duration: 0.8 }, 1.1);
-    this.fallTL.to(this.reelGroup.position, { y: -(R * 0.58 + 0.05), x: 2.8, ease: 'power3.out', duration: 0.8 }, 1.1);
+
+    // Phase 2: landing bounce + settle to right
+    this.fallTL.to(this.reelGroup.scale, { y: 0.82, duration: 0.06, ease: 'none' }, 1.0);
+    this.fallTL.to(this.reelGroup.scale, { y: 1,    duration: 0.28, ease: 'elastic.out(1,0.45)' }, 1.06);
+    this.fallTL.to(this.reelGroup.rotation, { x: -0.30, z: 0.42, ease: 'elastic.out(0.85,0.5)', duration: 0.85 }, 1.1);
+    this.fallTL.to(this.reelGroup.position, { y: -(R * SCALE + 0.05), x: 5.2, ease: 'power3.out', duration: 0.85 }, 1.1);
 
     this.st = ScrollTrigger.create({
       trigger: this.sectionRef.nativeElement,
       start: 'top top', end: 'bottom bottom', scrub: 1.5,
       onUpdate: (self) => {
         const delta = self.progress - this.lastScrollP;
-        this.scrollVel = Math.max(-6, Math.min(6, this.scrollVel * 0.75 + delta * 18));
         this.lastScrollP = self.progress;
-        this.scrollP = self.progress;
-        // Drive fall timeline with first 14% of scroll
-        this.fallTL!.progress(Math.min(self.progress / FALL_END, 1));
+        this.scrollP     = self.progress;
+
+        // Drive fall + settle (phase 1-2)
+        this.fallTL!.progress(Math.min(self.progress / PH2, 1));
+
+        // Coin spin: scroll adds to wheel velocity
+        if (Math.abs(delta) > 0.0001)
+          this.wheelTarget = Math.max(-0.12, Math.min(0.12, this.wheelTarget + delta * 8));
+
         this.onScrollFrame(self.progress);
       },
     });
   }
 
+  // ── Per-frame scroll logic ────────────────────────────────────────
   private onScrollFrame(p: number): void {
-    // ── Camera transition (0 → POST_START) ──────────────────────────
-    const camT = ss(0.08, POST_START, p);
-    // Camera ends slightly left of center so reel on right is balanced with post text on left
-    this.camPos.set(L(0, 0.0, camT), L(10, 1.5, camT), L(2.5, 9.5, camT));
-    this.camLook.set(L(0, 0.8, camT), L(0, -(R * 0.58 * 0.5), camT), 0);
+    // Camera swing — top-down to eye-level
+    const camT = ss(0.08, PH3, p);
+    // Camera shifted left — reel at x=5.2 appears at right 25% of screen
+    this.camPos.set(L(0, -1.0, camT), L(10, 1.5, camT), L(2.5, 9.5, camT));
+    this.camLook.set(L(0, 1.5, camT), L(0, -(R * SCALE * 0.5), camT), 0);
     this.camFOV = L(48, 40, camT);
 
-    // Spin speed during fall
+    // Fall spin speed
     if (p < 0.08) this.spinSpeed = L(0, 5.0, ss(0, 0.08, p));
-    else if (p < FALL_END) this.spinSpeed = L(5.0, 0, ss(0.08, FALL_END, p));
+    else if (p < PH2) this.spinSpeed = L(5.0, 0, ss(0.08, PH2, p));
     else this.spinSpeed = 0;
 
     // Impact FX
     if (p > 0.06 && !this.impactActive) { this.impactActive = true; this.impactTime = 0; this.groundFx.visible = true; }
 
-    // ── Post phase: show sequential posts ───────────────────────────
-    const showPosts = p >= POST_START && p < POST_END;
-    if (showPosts !== this.postVisible) {
-      this.postVisible = showPosts;
-      const stage = this.stageRef?.nativeElement;
-      if (stage) stage.classList.toggle('ft-post-stage--visible', showPosts);
-      const counter = this.counterRef?.nativeElement;
-      if (counter) counter.classList.toggle('ft-post-counter--visible', showPosts);
+    // Contact shadow fades in as reel lands
+    const shadowT = ss(0.08, 0.22, p);
+    if (this.contactShadow) {
+      (this.contactShadow.material as THREE.MeshBasicMaterial).opacity = shadowT * 0.80;
+      const sc = shadowT * 0.55 + 0.45;
+      this.contactShadow.scale.set(sc, 1, sc * 0.65);
+    }
+    if (this.ambientBlob) {
+      (this.ambientBlob.material as THREE.MeshBasicMaterial).opacity = shadowT * 0.22;
     }
 
-    if (showPosts) {
-      const norm = (p - POST_START) / (POST_END - POST_START); // 0→1 across all posts
-      const rawIdx = norm * FILM_POSTS.length;
-      const idx = Math.min(Math.floor(rawIdx), FILM_POSTS.length - 1);
-      const within = rawIdx - Math.floor(rawIdx);  // 0→1 within this post
+    // Card strip + header visibility (spin hint removed)
+    const showCards = p >= PH3 && p < PH8;
+    const cardSec   = this.cardSectionRef?.nativeElement;
+    const hdrEl     = this.headerRef?.nativeElement || this.sectionRef?.nativeElement?.querySelector('.ft-header');
+    if (cardSec) cardSec.classList.toggle('ft-card-section--visible', showCards);
+    if (hdrEl)  (hdrEl as HTMLElement).classList.toggle('ft-header--visible', showCards);
 
-      // Update active post if changed
-      if (idx !== this.activePost) {
-        this.activePost = idx;
-        this.showPost(idx);
-      }
+    // Phase tracking
+    const newPhase = this.getPhase(p);
+    if (newPhase !== this.orbitPhase) { this.orbitPhase = newPhase; }
 
-      // Update counter
-      const counter = this.counterRef?.nativeElement;
-      if (counter) {
-        const numEl = counter.querySelector<HTMLElement>('.ft-pc__num');
-        const tagEl = counter.querySelector<HTMLElement>('.ft-pc__tag');
-        const barEl = counter.querySelector<HTMLElement>('.ft-pc__bar-fill');
-        if (numEl) numEl.textContent = FILM_POSTS[idx].frame;
-        if (tagEl) tagEl.textContent = FILM_POSTS[idx].industry;
-        if (barEl) barEl.style.width = `${((idx + Math.min(within, 0.99)) / FILM_POSTS.length * 100).toFixed(1)}%`;
-      }
-    }
-
-    // ── Flash (90%–100%) ─────────────────────────────────────────────
-    this.flashMat.opacity = ss(0.92, 1.0, p);
+    // Flash (phase 8)
+    this.flashMat.opacity = ss(PH8, 1.0, p);
   }
 
-  // Wheel input → set TARGET velocity (not instant velocity)
-  // Real wheels have inertia: input builds up gradually, then coasts to a stop
+  private getPhase(p: number): number {
+    if (p < PH2) return 1;
+    if (p < PH3) return 2;
+    if (p < PH4) return 3;
+    if (p < PH5) return 4;
+    if (p < PH6) return 5;
+    if (p < PH7) return 6;
+    if (p < PH8) return 7;
+    return 8;
+  }
+
+  // Wheel input → adds fine-grained control on top of scroll rotation
   private onWheel(e: WheelEvent): void {
-    if (!this.postVisible) return;
-    const dir   = e.deltaY > 0 ? 1 : -1;           // +1 = down = CW, -1 = up = CCW
-    // Target velocity proportional to scroll speed, clamped
-    const mag   = Math.min(Math.abs(e.deltaY), 300) * 0.00022;
-    this.wheelTarget = Math.max(-0.08, Math.min(0.08, this.wheelTarget + dir * mag));
-  }
-
-  // Show post at index — CSS crossfade handles the visual transition
-  private showPost(idx: number): void {
-    const stage = this.stageRef?.nativeElement;
-    if (!stage) return;
-    stage.querySelectorAll<HTMLElement>('.ft-post-card').forEach((card, i) => {
-      card.classList.toggle('ft-post-card--active', i === idx);
-      card.style.transform = '';  // Clear any old inline transforms
-    });
+    if (this.scrollP < PH3 || this.scrollP >= PH8) return;
+    const dir   = e.deltaY > 0 ? 1 : -1;
+    const mag   = Math.min(Math.abs(e.deltaY), 300) * 0.00025;
+    this.wheelTarget = Math.max(-0.10, Math.min(0.10, this.wheelTarget + dir * mag));
   }
 
   // ── RAF loop ──────────────────────────────────────────────────────
@@ -520,40 +552,60 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
       const dt = Math.min(this.clock.getDelta(), 0.05);
       const t  = this.clock.elapsedTime;
 
-      // Fall spin — tumbles on Y + rotates on local Z during fall
+      // Fall tumble
       if (this.spinSpeed > 0.005) {
         this.reelGroup.rotation.y += dt * this.spinSpeed;
         this.reelGroup.rotateZ(dt * this.spinSpeed * 0.12);
       }
 
-      // ── Realistic CW / CCW wheel physics ─────────────────────────
-      // 1. Accelerate current velocity toward target (inertia / spin-up)
-      this.wheelVelocity += (this.wheelTarget - this.wheelVelocity) * 0.12;
-      // 2. Friction — velocity bleeds off naturally (like a spinning wheel slowing)
-      this.wheelVelocity *= 0.955;
-      // 3. Target also decays — releasing scroll = input fades away
-      this.wheelTarget   *= 0.82;
+      // ── Wheel / scroll physics ─────────────────────────────────────
+      this.wheelVelocity += (this.wheelTarget - this.wheelVelocity) * 0.10;
+      this.wheelVelocity *= 0.96;
+      this.wheelTarget   *= 0.80;
 
-      if (this.postVisible && Math.abs(this.wheelVelocity) > 0.0002) {
-        // rotateZ spins on the reel's OWN axle (local Z) — looks natural
-        this.reelGroup.rotateZ(this.wheelVelocity);
-        // Subtle bob & tilt breathe — adds life without fighting the spin
+      // ── Coin-spin: reel rotates like a coin spinning on a surface ──
+      if (this.scrollP >= PH3 && this.scrollP < PH8) {
+        const frictionMult = this.scrollP >= PH6
+          ? Math.max(0, L(1.0, 0.0, ss(PH6, PH7, this.scrollP)))
+          : 1.0;
+
+        // Coin spin velocity: scroll/wheel input + tiny constant drift
+        this.coinSpinVel += this.wheelVelocity * 2.5 * frictionMult;
+        this.coinSpinVel += 0.006 * frictionMult;   // gentle base drift (coin always moves)
+        this.coinSpinVel *= (0.97 * frictionMult + (1 - frictionMult)); // friction slows in phase 6-7
+        this.coinSpinVel  = Math.max(-0.18, Math.min(0.18, this.coinSpinVel));
+
+        // Apply Y-axis spin (coin spinning on table)
+        this.coinAngle += this.coinSpinVel;
+        this.reelGroup.rotation.y = this.coinAngle;
+
+        // Wobble: coin precession effect (oscillating tilt, like settling coin)
+        const wobbleAmt = frictionMult * 0.07;
+        this.reelGroup.rotation.x = -0.30 + Math.sin(t * 1.2) * wobbleAmt;
+        this.reelGroup.rotation.z =  0.42 + Math.cos(t * 0.85) * wobbleAmt * 0.6;
+
+        // Subtle vertical bob
         this.reelGroup.position.y += Math.sin(t * 0.9) * 0.0008;
+
+        // Card strip moves with wheel input
+        if (Math.abs(this.wheelVelocity) > 0.0003) {
+          this.cardOffset += this.wheelVelocity * 220 * frictionMult;
+          this.cardOffset  = ((this.cardOffset % this.LOOP_W) + this.LOOP_W) % this.LOOP_W;
+          const track = this.cardTrackRef?.nativeElement;
+          if (track) track.style.transform = `translateX(${(-this.cardOffset).toFixed(1)}px)`;
+        }
       }
 
       if (this.hubGlowMat) {
-        this.hubGlowMat.emissiveIntensity = 0.35 + Math.sin(t * 1.5) * 0.12;
+        this.hubGlowMat.emissiveIntensity = 0.40 + Math.sin(t * 1.5) * 0.14;
       }
-
-      // Velocity decay
-      this.scrollVel *= 0.92;
 
       // Ground impact FX
       if (this.impactActive && this.groundFx?.visible) {
         this.impactTime += dt;
         const it = Math.min(this.impactTime / 1.5, 1);
-        this.shockRing.scale.setScalar(1 + it * 10);
-        this.shockRingMat.opacity = Math.max(0, (1 - it) * 0.8);
+        this.shockRing.scale.setScalar(1 + it * 11);
+        this.shockRingMat.opacity = Math.max(0, (1 - it) * 0.82);
         const sa = this.sparkPts.geometry.attributes['position'] as THREE.BufferAttribute;
         (this.sparkPts.material as THREE.PointsMaterial).opacity = Math.max(0, 1 - it * 1.4);
         for (let i = 0; i < 120; i++) {
@@ -573,7 +625,6 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
         this.camera.updateProjectionMatrix();
       }
 
-      // Direct render (no EffectComposer) preserves alpha correctly
       this.renderer.render(this.scene, this.camera);
     };
     loop();
