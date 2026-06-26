@@ -188,11 +188,13 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
   private spinSpeed   = 0;
 
   // Coin-spin physics
-  private coinAngle        = 0;   // current Y rotation (coin spin)
-  private coinSpinVel      = 0;   // angular velocity (rad/frame)
-  private wheelVelocity    = 0;
-  private wheelTarget      = 0;
-  private wheelBound       = this.onWheel.bind(this);
+  private coinAngle          = 0;     // current Y rotation (coin spin)
+  private coinSpinVel        = 0;     // angular velocity (rad/frame)
+  private coinSpinInitialized = false; // avoid jump on first entry to phase 3
+  private cardTargetOffset   = 0;     // smooth target for card strip
+  private wheelVelocity      = 0;
+  private wheelTarget        = 0;
+  private wheelBound         = this.onWheel.bind(this);
 
   // Card strip (horizontal scroll)
   private cardOffset = 0;
@@ -282,20 +284,22 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
       new THREE.MeshBasicMaterial({ map: blob, transparent: true, opacity: 0, depthWrite: false })
     );
     this.contactShadow.rotation.x  = -Math.PI / 2;
-    this.contactShadow.position.set(5.2, -(R * SCALE + 0.09), 0);
+    // Placed well below the reel geometry so it never shows through windows
+    // Reel bottom edge ≈ -2.2 world units; shadow at -2.5
+    this.contactShadow.position.set(5.2, -2.5, 0);
     this.scene.add(this.contactShadow);
 
-    // Ambient glow blob (warm amber bounce from hub)
-    const glow = this.makeShadowTexture('rgba(184,118,62,0.55)', 'rgba(184,118,62,0)');
+    // Ambient glow blob — even lower, wider spread
+    const glow = this.makeShadowTexture('rgba(184,118,62,0.40)', 'rgba(184,118,62,0)');
     this.ambientBlob = new THREE.Mesh(
-      new THREE.PlaneGeometry(14, 9),
+      new THREE.PlaneGeometry(16, 10),
       new THREE.MeshBasicMaterial({
         map: glow, transparent: true, opacity: 0, depthWrite: false,
         blending: THREE.AdditiveBlending,
       })
     );
     this.ambientBlob.rotation.x  = -Math.PI / 2;
-    this.ambientBlob.position.set(5.2, -(R * SCALE + 0.14), 0);
+    this.ambientBlob.position.set(5.2, -2.65, 0);
     this.scene.add(this.ambientBlob);
   }
 
@@ -458,9 +462,9 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
     this.fallTL.to(this.reelGroup.rotation, { x: -(Math.PI / 2 - 0.1), y: 0, z: 0, ease: 'power1.in', duration: 1 }, 0);
 
     // Phase 2: landing bounce + settle to right
-    this.fallTL.to(this.reelGroup.scale, { y: 0.82, duration: 0.06, ease: 'none' }, 1.0);
-    this.fallTL.to(this.reelGroup.scale, { y: 1,    duration: 0.28, ease: 'elastic.out(1,0.45)' }, 1.06);
-    this.fallTL.to(this.reelGroup.rotation, { x: -0.30, z: 0.42, ease: 'elastic.out(0.85,0.5)', duration: 0.85 }, 1.1);
+    this.fallTL.to(this.reelGroup.scale, { y: 0.85, duration: 0.05, ease: 'none' }, 1.0);
+    this.fallTL.to(this.reelGroup.scale, { y: 1,    duration: 0.35, ease: 'elastic.out(0.8, 0.55)' }, 1.05);
+    this.fallTL.to(this.reelGroup.rotation, { x: -0.30, z: 0.42, ease: 'elastic.out(0.7, 0.6)', duration: 1.0 }, 1.1);
     this.fallTL.to(this.reelGroup.position, { y: -(R * SCALE + 0.05), x: 5.2, ease: 'power3.out', duration: 0.85 }, 1.1);
 
     this.st = ScrollTrigger.create({
@@ -497,18 +501,21 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
     else if (p < PH2) this.spinSpeed = L(5.0, 0, ss(0.08, PH2, p));
     else this.spinSpeed = 0;
 
-    // Impact FX
-    if (p > 0.06 && !this.impactActive) { this.impactActive = true; this.impactTime = 0; this.groundFx.visible = true; }
+    // Impact FX — triggers when reel hits ground (~10% of fall complete)
+    if (p > 0.10 && !this.impactActive) { this.impactActive = true; this.impactTime = 0; this.groundFx.visible = true; }
 
-    // Contact shadow fades in as reel lands
-    const shadowT = ss(0.08, 0.22, p);
+    // Shadow fades in ONLY after reel has landed — no shadow during fall
+    // ss(0.12, 0.20) means shadow starts at 12% scroll (impact) and peaks at 20%
+    const shadowT = ss(0.12, 0.22, p);
     if (this.contactShadow) {
-      (this.contactShadow.material as THREE.MeshBasicMaterial).opacity = shadowT * 0.80;
-      const sc = shadowT * 0.55 + 0.45;
-      this.contactShadow.scale.set(sc, 1, sc * 0.65);
+      const mat = this.contactShadow.material as THREE.MeshBasicMaterial;
+      mat.opacity = shadowT * 0.70;
+      // Shadow scales up as reel settles (starts small, expands to full size)
+      const sc = shadowT * 0.6 + 0.4;
+      this.contactShadow.scale.set(sc, 1, sc * 0.60);
     }
     if (this.ambientBlob) {
-      (this.ambientBlob.material as THREE.MeshBasicMaterial).opacity = shadowT * 0.22;
+      (this.ambientBlob.material as THREE.MeshBasicMaterial).opacity = shadowT * 0.18;
     }
 
     // Card strip + header visibility (spin hint removed)
@@ -540,9 +547,10 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
   // Wheel input → adds fine-grained control on top of scroll rotation
   private onWheel(e: WheelEvent): void {
     if (this.scrollP < PH3 || this.scrollP >= PH8) return;
-    const dir   = e.deltaY > 0 ? 1 : -1;
-    const mag   = Math.min(Math.abs(e.deltaY), 300) * 0.00025;
-    this.wheelTarget = Math.max(-0.10, Math.min(0.10, this.wheelTarget + dir * mag));
+    const dir = e.deltaY > 0 ? 1 : -1;
+    // Small input increments so wheel feels gradual and heavy, not jerky
+    const mag = Math.min(Math.abs(e.deltaY), 200) * 0.00012;
+    this.wheelTarget = Math.max(-0.08, Math.min(0.08, this.wheelTarget + dir * mag));
   }
 
   // ── RAF loop ──────────────────────────────────────────────────────
@@ -552,47 +560,68 @@ export class FilmTransitionComponent implements AfterViewInit, OnDestroy {
       const dt = Math.min(this.clock.getDelta(), 0.05);
       const t  = this.clock.elapsedTime;
 
-      // Fall tumble
-      if (this.spinSpeed > 0.005) {
+      // Fall tumble — smooth Y spin only, no Z wobble during fall (prevents flicker)
+      if (this.spinSpeed > 0.005 && this.scrollP < PH2) {
         this.reelGroup.rotation.y += dt * this.spinSpeed;
-        this.reelGroup.rotateZ(dt * this.spinSpeed * 0.12);
       }
 
-      // ── Wheel / scroll physics ─────────────────────────────────────
-      this.wheelVelocity += (this.wheelTarget - this.wheelVelocity) * 0.10;
-      this.wheelVelocity *= 0.96;
-      this.wheelTarget   *= 0.80;
+      // ── Wheel physics — high inertia, slow response ────────────────
+      // lerp slowly toward target so input feels heavy and premium
+      this.wheelVelocity += (this.wheelTarget - this.wheelVelocity) * 0.04;
+      this.wheelVelocity *= 0.988;   // very slow friction — keeps moving
+      this.wheelTarget   *= 0.88;    // target fades gently
 
-      // ── Coin-spin: reel rotates like a coin spinning on a surface ──
+      // ── Coin-spin: reel rotates like a coin resting on a surface ──
       if (this.scrollP >= PH3 && this.scrollP < PH8) {
+        // On first entry: sync coinAngle to reel's current Y so no jump
+        if (!this.coinSpinInitialized) {
+          this.coinAngle = this.reelGroup.rotation.y;
+          this.coinSpinInitialized = true;
+        }
+
         const frictionMult = this.scrollP >= PH6
           ? Math.max(0, L(1.0, 0.0, ss(PH6, PH7, this.scrollP)))
           : 1.0;
 
-        // Coin spin velocity: scroll/wheel input + tiny constant drift
-        this.coinSpinVel += this.wheelVelocity * 2.5 * frictionMult;
-        this.coinSpinVel += 0.006 * frictionMult;   // gentle base drift (coin always moves)
-        this.coinSpinVel *= (0.97 * frictionMult + (1 - frictionMult)); // friction slows in phase 6-7
-        this.coinSpinVel  = Math.max(-0.18, Math.min(0.18, this.coinSpinVel));
+        // Spin velocity: wheel/scroll input feeds in gently, very low friction
+        this.coinSpinVel += this.wheelVelocity * 1.2 * frictionMult;
+        this.coinSpinVel += 0.0025 * frictionMult;  // tiny constant drift
+        this.coinSpinVel *= 0.9985;                  // near-zero friction — coin keeps spinning
+        this.coinSpinVel  = Math.max(-0.12, Math.min(0.12, this.coinSpinVel));
 
-        // Apply Y-axis spin (coin spinning on table)
+        // Apply smooth Y-axis coin spin
         this.coinAngle += this.coinSpinVel;
         this.reelGroup.rotation.y = this.coinAngle;
 
-        // Wobble: coin precession effect (oscillating tilt, like settling coin)
-        const wobbleAmt = frictionMult * 0.07;
-        this.reelGroup.rotation.x = -0.30 + Math.sin(t * 1.2) * wobbleAmt;
-        this.reelGroup.rotation.z =  0.42 + Math.cos(t * 0.85) * wobbleAmt * 0.6;
+        // Subtle precession wobble — very slow frequency, tiny amplitude
+        const wobble = frictionMult * 0.028;
+        this.reelGroup.rotation.x = -0.30 + Math.sin(t * 0.65) * wobble;
+        this.reelGroup.rotation.z =  0.42 + Math.cos(t * 0.50) * wobble * 0.55;
 
-        // Subtle vertical bob
-        this.reelGroup.position.y += Math.sin(t * 0.9) * 0.0008;
+        // Barely-perceptible vertical breathe
+        this.reelGroup.position.y += Math.sin(t * 0.7) * 0.0005;
 
-        // Card strip moves with wheel input
-        if (Math.abs(this.wheelVelocity) > 0.0003) {
-          this.cardOffset += this.wheelVelocity * 220 * frictionMult;
-          this.cardOffset  = ((this.cardOffset % this.LOOP_W) + this.LOOP_W) % this.LOOP_W;
-          const track = this.cardTrackRef?.nativeElement;
-          if (track) track.style.transform = `translateX(${(-this.cardOffset).toFixed(1)}px)`;
+        // Card strip: lerp-based smooth movement (always silky)
+        this.cardTargetOffset += this.wheelVelocity * 200 * frictionMult;
+        this.cardTargetOffset  = ((this.cardTargetOffset % this.LOOP_W) + this.LOOP_W) % this.LOOP_W;
+        // Lerp current offset toward target — avoids snapping
+        const diff = this.cardTargetOffset - this.cardOffset;
+        // Handle wrap-around
+        const wrappedDiff = diff > this.LOOP_W / 2 ? diff - this.LOOP_W
+                          : diff < -this.LOOP_W / 2 ? diff + this.LOOP_W : diff;
+        this.cardOffset += wrappedDiff * 0.08;
+        this.cardOffset  = ((this.cardOffset % this.LOOP_W) + this.LOOP_W) % this.LOOP_W;
+        const track = this.cardTrackRef?.nativeElement;
+        if (track) track.style.transform = `translateX(${(-this.cardOffset).toFixed(2)}px)`;
+      }
+
+      // Shadow tracks reel X/Z position (follows it during fall + settled)
+      if (this.contactShadow && this.scrollP < PH8) {
+        this.contactShadow.position.x = this.reelGroup.position.x;
+        this.contactShadow.position.z = this.reelGroup.position.z * 0.5;
+        if (this.ambientBlob) {
+          this.ambientBlob.position.x = this.reelGroup.position.x;
+          this.ambientBlob.position.z = this.reelGroup.position.z * 0.5;
         }
       }
 
