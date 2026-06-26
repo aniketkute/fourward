@@ -1,20 +1,119 @@
-<div class="film-transition" #section>
-  <div class="film-transition__sticky">
-    <canvas #canvas class="film-transition__canvas"></canvas>
+<div class="film-scene" #section>
+  <div class="film-scene__sticky">
+    <canvas #canvas class="film-scene__canvas"></canvas>
 
-    <!-- Top label -->
-    <div class="film-transition__label">
-      <span class="film-transition__label-line"></span>
-      <span class="film-transition__label-text">FOURWARD — IN PRODUCTION</span>
+    <!-- HUD label (hidden when inside a section) -->
+    <div class="film-scene__label" [class.film-scene__label--hidden]="activeSection() >= 0">
+      <span class="film-scene__label-dash"></span>
+      <span class="film-scene__label-text">FOURWARD — IN PRODUCTION</span>
     </div>
 
-    <!-- Bottom scroll cue -->
-    <div class="film-transition__cue">
-      <div class="film-transition__cue-line"></div>
-      <span class="film-transition__cue-text">Scroll to reveal</span>
+    <!-- Scroll cue (hidden when inside a section) -->
+    <div class="film-scene__cue" [class.film-scene__cue--hidden]="activeSection() >= 0">
+      <div class="film-scene__cue-arrow"></div>
+      <span class="film-scene__cue-text">Scroll to drop</span>
     </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SPRINT 2 — Section overlays (one per portal frame)
+         Activated when camera enters that frame
+         ═══════════════════════════════════════════════════════════ -->
+    @for (s of sections; track s.id; let i = $index) {
+      <div class="frame-overlay" [class.frame-overlay--active]="activeSection() === i">
+
+        <!-- TOP film strip border -->
+        <div class="frame-strip frame-strip--top">
+          <div class="frame-strip__track">
+            @for (_ of perfs; track $index) {
+              <span class="frame-perf"></span>
+            }
+          </div>
+          <div class="frame-strip__meta">
+            <span class="frame-strip__num">{{ s.num }} / 05</span>
+            <span class="frame-strip__name">{{ s.name }}</span>
+          </div>
+          <div class="frame-strip__track">
+            @for (_ of perfs; track $index) {
+              <span class="frame-perf"></span>
+            }
+          </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="frame-content">
+
+          <!-- Left — vertical section index -->
+          <div class="frame-index">
+            <span class="frame-index__num">{{ s.num }}</span>
+            <span class="frame-index__line"></span>
+            <span class="frame-index__label">{{ s.name }}</span>
+          </div>
+
+          <!-- Centre — main content -->
+          <div class="frame-main">
+
+            <div class="frame-headline">
+              @for (line of s.headline.split('\n'); track $index; let last = $last) {
+                <span [class.frame-headline__accent]="last && s.headline.includes('\n')">{{ line }}</span>
+              }
+            </div>
+
+            <p class="frame-tagline">{{ s.tagline }}</p>
+
+            <div class="frame-divider" [style.background]="s.accent"></div>
+
+            <p class="frame-body">{{ s.body }}</p>
+
+            @if (s.services && s.services.length) {
+              <div class="frame-services">
+                @for (svc of s.services; track svc) {
+                  <span class="frame-service-tag">{{ svc }}</span>
+                }
+              </div>
+            }
+
+            <a class="frame-cta" [href]="s.ctaLink" [style.border-color]="s.accent" [style.color]="s.accent">
+              {{ s.cta }}
+              <span class="frame-cta__arrow">→</span>
+            </a>
+
+          </div>
+
+          <!-- Right — progress tracker -->
+          <div class="frame-progress">
+            @for (dot of sections; track dot.id; let j = $index) {
+              <span class="frame-progress__dot"
+                    [class.frame-progress__dot--active]="j === i"
+                    [style.background]="j === i ? s.accent : null"
+                    [style.box-shadow]="j === i ? '0 0 10px ' + s.accent : null">
+              </span>
+            }
+          </div>
+
+        </div>
+
+        <!-- BOTTOM film strip border -->
+        <div class="frame-strip frame-strip--bottom">
+          <div class="frame-strip__track">
+            @for (_ of perfs; track $index) {
+              <span class="frame-perf"></span>
+            }
+          </div>
+          <div class="frame-strip__meta frame-strip__meta--bottom">
+            <span class="frame-strip__code">FOURWARD · {{ s.num }} · 35MM</span>
+          </div>
+          <div class="frame-strip__track">
+            @for (_ of perfs; track $index) {
+              <span class="frame-perf"></span>
+            }
+          </div>
+        </div>
+
+      </div>
+    }
+
   </div>
 
-  <!-- Scroll height spacer -->
-  <div class="film-transition__spacer"></div>
+  <!-- 1400vh — accommodates Sprint 1 (0–78%) + Sprint 2 (78–100%) -->
+  <div class="film-scene__spacer"></div>
 </div>
