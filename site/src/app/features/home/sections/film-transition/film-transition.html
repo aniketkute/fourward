@@ -2,118 +2,341 @@
   <div class="film-scene__sticky">
     <canvas #canvas class="film-scene__canvas"></canvas>
 
-    <!-- HUD label (hidden when inside a section) -->
+    <!-- HUD label -->
     <div class="film-scene__label" [class.film-scene__label--hidden]="activeSection() >= 0">
       <span class="film-scene__label-dash"></span>
       <span class="film-scene__label-text">FOURWARD — IN PRODUCTION</span>
     </div>
 
-    <!-- Scroll cue (hidden when inside a section) -->
+    <!-- Scroll cue -->
     <div class="film-scene__cue" [class.film-scene__cue--hidden]="activeSection() >= 0">
       <div class="film-scene__cue-arrow"></div>
       <span class="film-scene__cue-text">Scroll to drop</span>
     </div>
 
-    <!-- ═══════════════════════════════════════════════════════════
-         SPRINT 2 — Section overlays (one per portal frame)
-         Activated when camera enters that frame
-         ═══════════════════════════════════════════════════════════ -->
-    @for (s of sections; track s.id; let i = $index) {
-      <div class="frame-overlay" [class.frame-overlay--active]="activeSection() === i">
-
-        <!-- TOP film strip border -->
-        <div class="frame-strip frame-strip--top">
-          <div class="frame-strip__track">
-            @for (_ of perfs; track $index) {
-              <span class="frame-perf"></span>
-            }
-          </div>
-          <div class="frame-strip__meta">
-            <span class="frame-strip__num">{{ s.num }} / 05</span>
-            <span class="frame-strip__name">{{ s.name }}</span>
-          </div>
-          <div class="frame-strip__track">
-            @for (_ of perfs; track $index) {
-              <span class="frame-perf"></span>
-            }
-          </div>
-        </div>
-
-        <!-- CONTENT -->
-        <div class="frame-content">
-
-          <!-- Left — vertical section index -->
-          <div class="frame-index">
-            <span class="frame-index__num">{{ s.num }}</span>
-            <span class="frame-index__line"></span>
-            <span class="frame-index__label">{{ s.name }}</span>
-          </div>
-
-          <!-- Centre — main content -->
-          <div class="frame-main">
-
-            <div class="frame-headline">
-              @for (line of s.headline.split('\n'); track $index; let last = $last) {
-                <span [class.frame-headline__accent]="last && s.headline.includes('\n')">{{ line }}</span>
-              }
-            </div>
-
-            <p class="frame-tagline">{{ s.tagline }}</p>
-
-            <div class="frame-divider" [style.background]="s.accent"></div>
-
-            <p class="frame-body">{{ s.body }}</p>
-
-            @if (s.services && s.services.length) {
-              <div class="frame-services">
-                @for (svc of s.services; track svc) {
-                  <span class="frame-service-tag">{{ svc }}</span>
-                }
-              </div>
-            }
-
-            <a class="frame-cta" [href]="s.ctaLink" [style.border-color]="s.accent" [style.color]="s.accent">
-              {{ s.cta }}
-              <span class="frame-cta__arrow">→</span>
-            </a>
-
-          </div>
-
-          <!-- Right — progress tracker -->
-          <div class="frame-progress">
-            @for (dot of sections; track dot.id; let j = $index) {
-              <span class="frame-progress__dot"
-                    [class.frame-progress__dot--active]="j === i"
-                    [style.background]="j === i ? s.accent : null"
-                    [style.box-shadow]="j === i ? '0 0 10px ' + s.accent : null">
-              </span>
-            }
-          </div>
-
-        </div>
-
-        <!-- BOTTOM film strip border -->
-        <div class="frame-strip frame-strip--bottom">
-          <div class="frame-strip__track">
-            @for (_ of perfs; track $index) {
-              <span class="frame-perf"></span>
-            }
-          </div>
-          <div class="frame-strip__meta frame-strip__meta--bottom">
-            <span class="frame-strip__code">FOURWARD · {{ s.num }} · 35MM</span>
-          </div>
-          <div class="frame-strip__track">
-            @for (_ of perfs; track $index) {
-              <span class="frame-perf"></span>
-            }
-          </div>
-        </div>
-
+    <!-- ═══════════════════════════════════════════
+         SECTION 01 — HOME
+         ═══════════════════════════════════════════ -->
+    <div class="frame-overlay" [class.frame-overlay--active]="activeSection() === 0">
+      <div class="frame-strip frame-strip--top">
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+        <div class="frame-strip__meta"><span class="frame-strip__num">01 / 05</span><span class="frame-strip__name">HOME</span></div>
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
       </div>
-    }
+
+      <div class="frame-body frame-body--home">
+        <div class="home-eyebrow">
+          <span class="home-eyebrow__line"></span>
+          <span class="home-eyebrow__text">LUXURY PRODUCTION HOUSE · EST. 2024</span>
+          <span class="home-eyebrow__line"></span>
+        </div>
+        <h1 class="home-wordmark">
+          <span class="home-wordmark__four">FOUR</span><span class="home-wordmark__ward">WARD</span>
+        </h1>
+        <p class="home-tagline">Where vision becomes legacy.</p>
+        <p class="home-body">We craft cinematic brand identities, campaigns, and experiences for those who refuse to be ordinary.</p>
+        <div class="home-ctas">
+          <a href="#contact" class="home-cta home-cta--primary">Start a Project</a>
+          <a href="#portfolio" class="home-cta home-cta--secondary">View Our Work →</a>
+        </div>
+        <div class="home-stats">
+          <div class="home-stat">
+            <span class="home-stat__num">50+</span>
+            <span class="home-stat__label">Brand Films</span>
+          </div>
+          <div class="home-stat__div"></div>
+          <div class="home-stat">
+            <span class="home-stat__num">200+</span>
+            <span class="home-stat__label">Campaigns</span>
+          </div>
+          <div class="home-stat__div"></div>
+          <div class="home-stat">
+            <span class="home-stat__num">12</span>
+            <span class="home-stat__label">Industries</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="frame-progress-bar">
+        @for (s of sections; track s.id; let j = $index){
+          <span class="frame-progress-bar__dot" [class.frame-progress-bar__dot--active]="j === 0"></span>
+        }
+      </div>
+      <div class="frame-strip frame-strip--bottom">
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+        <div class="frame-strip__meta"><span class="frame-strip__code">FOURWARD · 01 · 35MM</span></div>
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SECTION 02 — SERVICES
+         ═══════════════════════════════════════════ -->
+    <div class="frame-overlay" [class.frame-overlay--active]="activeSection() === 1">
+      <div class="frame-strip frame-strip--top">
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+        <div class="frame-strip__meta"><span class="frame-strip__num">02 / 05</span><span class="frame-strip__name">SERVICES</span></div>
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+      </div>
+
+      <div class="frame-body frame-body--services">
+        <div class="srv-header">
+          <h2 class="srv-headline">WHAT<br><span class="srv-headline__accent">WE DO.</span></h2>
+          <p class="srv-sub">From concept to cut — every frame matters.</p>
+        </div>
+        <div class="srv-grid">
+          <div class="srv-card">
+            <span class="srv-card__icon">◈</span>
+            <h3 class="srv-card__title">Brand Films</h3>
+            <p class="srv-card__desc">Cinematic commercials and brand stories that stop the scroll and start conversations.</p>
+          </div>
+          <div class="srv-card">
+            <span class="srv-card__icon">◈</span>
+            <h3 class="srv-card__title">Campaign Direction</h3>
+            <p class="srv-card__desc">End-to-end campaign production from creative brief through final delivery.</p>
+          </div>
+          <div class="srv-card">
+            <span class="srv-card__icon">◈</span>
+            <h3 class="srv-card__title">Editorial Photography</h3>
+            <p class="srv-card__desc">Premium photography for fashion, lifestyle, hospitality, and luxury brands.</p>
+          </div>
+          <div class="srv-card">
+            <span class="srv-card__icon">◈</span>
+            <h3 class="srv-card__title">Identity Systems</h3>
+            <p class="srv-card__desc">Visual identities built to endure — logos, motion language, brand books.</p>
+          </div>
+          <div class="srv-card">
+            <span class="srv-card__icon">◈</span>
+            <h3 class="srv-card__title">Social Content</h3>
+            <p class="srv-card__desc">Platform-native content engineered for reach, retention, and conversion.</p>
+          </div>
+          <div class="srv-card srv-card--cta">
+            <a href="#contact" class="srv-cta">Start a Project →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="frame-progress-bar">
+        @for (s of sections; track s.id; let j = $index){
+          <span class="frame-progress-bar__dot" [class.frame-progress-bar__dot--active]="j === 1"></span>
+        }
+      </div>
+      <div class="frame-strip frame-strip--bottom">
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+        <div class="frame-strip__meta"><span class="frame-strip__code">FOURWARD · 02 · 35MM</span></div>
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SECTION 03 — PORTFOLIO
+         ═══════════════════════════════════════════ -->
+    <div class="frame-overlay" [class.frame-overlay--active]="activeSection() === 2">
+      <div class="frame-strip frame-strip--top">
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+        <div class="frame-strip__meta"><span class="frame-strip__num">03 / 05</span><span class="frame-strip__name">PORTFOLIO</span></div>
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+      </div>
+
+      <div class="frame-body frame-body--portfolio">
+        <div class="port-header">
+          <h2 class="port-headline">OUR<br><span class="port-headline__accent">WORK.</span></h2>
+          <p class="port-sub">Cinematic stories for brands that demand excellence.</p>
+        </div>
+        <div class="port-grid">
+          <div class="port-card">
+            <div class="port-card__img port-card__img--01">
+              <span class="port-card__overlay">
+                <span class="port-card__cat">Fitness · Brand Film</span>
+                <span class="port-card__title">APEX FITNESS</span>
+              </span>
+            </div>
+          </div>
+          <div class="port-card">
+            <div class="port-card__img port-card__img--02">
+              <span class="port-card__overlay">
+                <span class="port-card__cat">Fashion · Editorial</span>
+                <span class="port-card__title">MAISON NOIR</span>
+              </span>
+            </div>
+          </div>
+          <div class="port-card">
+            <div class="port-card__img port-card__img--03">
+              <span class="port-card__overlay">
+                <span class="port-card__cat">Interior · Portfolio</span>
+                <span class="port-card__title">VERDANT LIVING</span>
+              </span>
+            </div>
+          </div>
+          <div class="port-card">
+            <div class="port-card__img port-card__img--04">
+              <span class="port-card__overlay">
+                <span class="port-card__cat">Hospitality · Identity</span>
+                <span class="port-card__title">VELLICHOR HOTELS</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <a href="#contact" class="port-cta">Commission a Project →</a>
+      </div>
+
+      <div class="frame-progress-bar">
+        @for (s of sections; track s.id; let j = $index){
+          <span class="frame-progress-bar__dot" [class.frame-progress-bar__dot--active]="j === 2"></span>
+        }
+      </div>
+      <div class="frame-strip frame-strip--bottom">
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+        <div class="frame-strip__meta"><span class="frame-strip__code">FOURWARD · 03 · 35MM</span></div>
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SECTION 04 — PROCESS
+         ═══════════════════════════════════════════ -->
+    <div class="frame-overlay" [class.frame-overlay--active]="activeSection() === 3">
+      <div class="frame-strip frame-strip--top">
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+        <div class="frame-strip__meta"><span class="frame-strip__num">04 / 05</span><span class="frame-strip__name">PROCESS</span></div>
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+      </div>
+
+      <div class="frame-body frame-body--process">
+        <div class="proc-header">
+          <h2 class="proc-headline">THE<br><span class="proc-headline__accent">PROCESS.</span></h2>
+          <p class="proc-sub">A rigorous workflow that eliminates guesswork and guarantees excellence.</p>
+        </div>
+        <div class="proc-steps">
+          <div class="proc-step">
+            <span class="proc-step__num">01</span>
+            <div class="proc-step__content">
+              <h3 class="proc-step__title">Discover</h3>
+              <p class="proc-step__desc">Brief, market research, audience analysis, competitive review.</p>
+            </div>
+            <span class="proc-step__arrow">→</span>
+          </div>
+          <div class="proc-step">
+            <span class="proc-step__num">02</span>
+            <div class="proc-step__content">
+              <h3 class="proc-step__title">Strategise</h3>
+              <p class="proc-step__desc">Brand direction, creative brief, mood board, timeline alignment.</p>
+            </div>
+            <span class="proc-step__arrow">→</span>
+          </div>
+          <div class="proc-step">
+            <span class="proc-step__num">03</span>
+            <div class="proc-step__content">
+              <h3 class="proc-step__title">Create</h3>
+              <p class="proc-step__desc">Production, photography, filming, editing, post-production.</p>
+            </div>
+            <span class="proc-step__arrow">→</span>
+          </div>
+          <div class="proc-step">
+            <span class="proc-step__num">04</span>
+            <div class="proc-step__content">
+              <h3 class="proc-step__title">Deliver</h3>
+              <p class="proc-step__desc">Final assets, campaign launch, platform deployment, handover.</p>
+            </div>
+            <span class="proc-step__arrow">→</span>
+          </div>
+          <div class="proc-step">
+            <span class="proc-step__num">05</span>
+            <div class="proc-step__content">
+              <h3 class="proc-step__title">Grow</h3>
+              <p class="proc-step__desc">Analytics review, content optimisation, ongoing partnership.</p>
+            </div>
+            <span class="proc-step__arrow proc-step__arrow--end">✦</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="frame-progress-bar">
+        @for (s of sections; track s.id; let j = $index){
+          <span class="frame-progress-bar__dot" [class.frame-progress-bar__dot--active]="j === 3"></span>
+        }
+      </div>
+      <div class="frame-strip frame-strip--bottom">
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+        <div class="frame-strip__meta"><span class="frame-strip__code">FOURWARD · 04 · 35MM</span></div>
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SECTION 05 — CONTACT
+         ═══════════════════════════════════════════ -->
+    <div class="frame-overlay" [class.frame-overlay--active]="activeSection() === 4">
+      <div class="frame-strip frame-strip--top">
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+        <div class="frame-strip__meta"><span class="frame-strip__num">05 / 05</span><span class="frame-strip__name">CONTACT</span></div>
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+      </div>
+
+      <div class="frame-body frame-body--contact">
+        <div class="contact-left">
+          <h2 class="contact-headline">LET'S<br><span class="contact-headline__accent">CREATE.</span></h2>
+          <p class="contact-tagline">Something extraordinary together.</p>
+          <p class="contact-body">Ready to begin? We work with brands that have something important to say — and the courage to say it beautifully.</p>
+          <div class="contact-direct">
+            <a href="mailto:hello@fourward.co" class="contact-link">
+              <span class="contact-link__icon">✉</span>
+              hello&#64;fourward.co
+            </a>
+            <a href="https://wa.me/917000000000" target="_blank" class="contact-link contact-link--whatsapp">
+              <span class="contact-link__icon">◉</span>
+              WhatsApp Us
+            </a>
+          </div>
+        </div>
+
+        <form class="contact-form" (submit)="$event.preventDefault()" novalidate>
+          <div class="contact-form__row">
+            <div class="contact-form__field">
+              <label class="contact-form__label">Your Name</label>
+              <input class="contact-form__input" type="text" placeholder="Full name" autocomplete="name">
+            </div>
+            <div class="contact-form__field">
+              <label class="contact-form__label">Email Address</label>
+              <input class="contact-form__input" type="email" placeholder="you@company.com" autocomplete="email">
+            </div>
+          </div>
+          <div class="contact-form__field">
+            <label class="contact-form__label">Project Type</label>
+            <select class="contact-form__select">
+              <option value="" disabled selected>Select a service...</option>
+              <option>Brand Film</option>
+              <option>Campaign Direction</option>
+              <option>Editorial Photography</option>
+              <option>Identity System</option>
+              <option>Social Content</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="contact-form__field">
+            <label class="contact-form__label">Tell Us About Your Project</label>
+            <textarea class="contact-form__textarea" rows="4" placeholder="Describe your vision, timeline, and budget..."></textarea>
+          </div>
+          <button type="submit" class="contact-form__submit">
+            Send Enquiry
+            <span class="contact-form__submit-arrow">→</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="frame-progress-bar">
+        @for (s of sections; track s.id; let j = $index){
+          <span class="frame-progress-bar__dot" [class.frame-progress-bar__dot--active]="j === 4"></span>
+        }
+      </div>
+      <div class="frame-strip frame-strip--bottom">
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+        <div class="frame-strip__meta"><span class="frame-strip__code">FOURWARD · 05 · 35MM</span></div>
+        <div class="frame-strip__track">@for (_ of perfs; track $index){<span class="frame-perf"></span>}</div>
+      </div>
+    </div>
 
   </div>
 
-  <!-- 1400vh — accommodates Sprint 1 (0–78%) + Sprint 2 (78–100%) -->
   <div class="film-scene__spacer"></div>
 </div>
